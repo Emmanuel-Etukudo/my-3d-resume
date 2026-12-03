@@ -277,10 +277,17 @@ canvas {
   letter-spacing: 0.3em;
 }
 
-/* Hide the vertical side text on narrow screens to avoid crowding */
+/* Narrow screens: hide the vertical side text and the top-right tag (it collides with the name and the theme
+   toggle), and put the hero copy on a card so it reads over the phone's bright lock screen */
 @media (max-width: 640px) {
-  .hm-right {
+  .hm-right,
+  .hm-tr {
     display: none;
+  }
+  .about-intro {
+    padding: 22px 18px 24px;
+    border-radius: 16px;
+    background: rgba(var(--bg-rgb), 0.78);
   }
 }
 
@@ -1460,7 +1467,7 @@ a.wk-line-btn {
   /* 3) Timeline readability: each entry's text sits on a rounded dark translucent card (tl-body),
         clearly separated from the bright, busy 3D background; the title is outside the card and gets a tight 1px dark outline. */
   .tl-body {
-    background: rgba(var(--bg-rgb), 0.4);
+    background: rgba(var(--bg-rgb), 0.8);
     border-radius: 16px;
     padding: 20px 22px;
   }

@@ -14,3 +14,6 @@ deploy/
 
 # Local documents (CV etc.) — contain personal contact details
 *.pdf
+
+# Full-size screenshot originals (optimised copies live in web/public/images/screens/)
+screens-src/

@@ -1,12 +1,38 @@
 import { Suspense, useMemo, useRef, useEffect, type MutableRefObject } from 'react'
 import { useThree, useFrame } from '@react-three/fiber'
-import { useGLTF } from '@react-three/drei'
+import { useGLTF, useTexture } from '@react-three/drei'
 import { EffectComposer, Bloom, DepthOfField, SMAA } from '@react-three/postprocessing'
 import * as THREE from 'three'
 import Env from './Env'
 import { FOCUS_POINTS, FRAMES_PER_NODE } from '../data/focusPoints'
+import { HERO_SCREEN, ENTRY_SCREENS, WORKS_SCREEN } from '../data/screens'
 
 useGLTF.preload(`${import.meta.env.BASE_URL}models/me.glb`)
+
+// Phone-screen images in camera-stop order: hero, one per résumé entry, works.
+const SCREEN_URLS = [HERO_SCREEN, ...ENTRY_SCREENS, WORKS_SCREEN].map((u) => `${import.meta.env.BASE_URL}${u}`)
+useTexture.preload(SCREEN_URLS)
+
+// Unlit two-texture crossfade for the `screen` mesh, so screenshots aren't darkened by scene lighting.
+const SCREEN_VERT = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`
+const SCREEN_FRAG = /* glsl */ `
+  uniform sampler2D uA;
+  uniform sampler2D uB;
+  uniform float uMix;
+  uniform float uBright;
+  varying vec2 vUv;
+  void main() {
+    vec3 c = mix(texture2D(uA, vUv).rgb, texture2D(uB, vUv).rgb, uMix) * uBright;
+    gl_FragColor = vec4(c, 1.0);
+    #include <colorspace_fragment>
+  }
+`
 
 // 聚焦锚点（glb 内 focus-* 空对象），顺序对应履历节点；名单是唯一真源，见 data/focusPoints.ts
 const POINTS = FOCUS_POINTS as readonly string[]
@@ -145,8 +171,39 @@ function Man2({
     crossRadius: 0.25,
   }
 
+  // Phone screen. brightness < 1 keeps white UI just under the Bloom threshold (0.82) so it doesn't glow.
+  // The crossfade to the next screenshot happens between fadeStart and fadeEnd of each scroll segment.
+  const screenCfg = {
+    brightness: 0.8,
+    fadeStart: 0.3,
+    fadeEnd: 0.7,
+  }
+
   const get = useThree((s) => s.get)
   const { scene, animations } = useGLTF(`${import.meta.env.BASE_URL}models/me.glb`)
+  const screenTex = useTexture(SCREEN_URLS) as THREE.Texture[]
+
+  // Screen material: glTF UVs expect flipY=false; screenshots are sRGB.
+  const screenMat = useMemo(() => {
+    screenTex.forEach((t) => {
+      t.flipY = false
+      t.colorSpace = THREE.SRGBColorSpace
+      t.anisotropy = 8
+      t.needsUpdate = true
+    })
+    return new THREE.ShaderMaterial({
+      uniforms: {
+        uA: { value: screenTex[0] },
+        uB: { value: screenTex[0] },
+        uMix: { value: 0 },
+        uBright: { value: screenCfg.brightness },
+      },
+      vertexShader: SCREEN_VERT,
+      fragmentShader: SCREEN_FRAG,
+      toneMapped: false,
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [screenTex])
 
   // 克隆模型；收集眼睛对象、聚焦锚点对象、glb 自带相机、各锚点景深开关
   const { model, eyes, points, startPoint, glbCam, focusNode, dof } = useMemo(() => {
@@ -160,6 +217,11 @@ function Man2({
       if (o.isMesh) {
         o.castShadow = true
         o.receiveShadow = true
+      }
+      if (o.isMesh && o.name === 'screen') {
+        o.material = screenMat
+        o.castShadow = false
+        o.receiveShadow = false
       }
       if (o.isCamera) glbCam = o
       // 首页锚点：兼容旧名 focus-start 与 intro3d 统一命名 focus-0
@@ -219,7 +281,7 @@ function Man2({
         worksRange: effRange(works),
       },
     }
-  }, [scene])
+  }, [scene, screenMat])
 
   // 相机动画总帧数：从 CameraAction clip 读（回退到最长 clip / 默认履历+入场+横移），不写死。
   // 作品区帧段 = [RESUME_FRAMES, totalFrames]，长度随 glb 而定（当前 me.glb 为 100 帧）。
@@ -375,6 +437,20 @@ function Man2({
     }
     if (frameRef) frameRef.current = frame
 
+    // 2c) Phone screen: map the frame to a position along [hero, entry 1..M, works] and crossfade
+    //     between the two neighbouring screenshots (works key = end of the works entrance).
+    {
+      const p =
+        frame <= RESUME_FRAMES
+          ? frame / FRAMES_PER_NODE
+          : M + THREE.MathUtils.clamp((frame - RESUME_FRAMES) / WORKS_ENTRANCE, 0, 1)
+      const i = THREE.MathUtils.clamp(Math.floor(p), 0, screenTex.length - 2)
+      const u = screenMat.uniforms
+      u.uA.value = screenTex[i]
+      u.uB.value = screenTex[i + 1]
+      u.uMix.value = THREE.MathUtils.smoothstep(p - i, screenCfg.fadeStart, screenCfg.fadeEnd)
+    }
+
     // 履历段用于对焦的连续索引：由平滑后的帧反推，确保对焦与镜头同步
     const s = THREE.MathUtils.clamp(frame / FRAMES_PER_NODE - 1, -1, M - 1)
 
@@ -521,8 +597,10 @@ function Post2({
     dof: true,
     startBokeh: 7.4,
     startRange: 2.0,
-    focusBokeh: 11.0,
-    focusRange: 0.15,
+    // Résumé stops keep the same wide focus as the hero: the phone is angled and seen from further
+    // back than the original character, and a narrow range blurred the screenshots.
+    focusBokeh: 7.4,
+    focusRange: 2.0,
     startBlendFrame: 48,
     endBlendFrame: RESUME_FRAMES - 50, // 末节点附近回到"起始帧"景深档（原 250−50=200）
   }

@@ -26,6 +26,6 @@ Sen's personal content and assets have been removed from this repository.
   recoloured, screen split out, camera and focus points added.
 - **Fonts** — Inter and Space Grotesk via Fontsource (`@fontsource-variable/*`),
   SIL Open Font License 1.1.
-- **`web/public/textures/env.hdr`** — HDR environment map inherited from
-  sen-3d-resume; source and license unconfirmed. Replace with a CC0 map before
-  relying on it.
+- **`web/public/textures/env.hdr`** — "Syferfontein 6d Clear (Pure Sky)" by Greg Zaal
+  and Jarod Guest, from Poly Haven (https://polyhaven.com/a/syferfontein_6d_clear_puresky),
+  CC0 1.0. Downscaled to 256×128 (lighting only; never shown directly).

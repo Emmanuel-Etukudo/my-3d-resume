@@ -67,3 +67,8 @@ for (const path in files) {
 export function getWorkDoc(slug?: string): WorkDoc | null {
   return slug ? docs[slug] || null : null
 }
+
+// Work media is referenced as /works/... in markdown and frontmatter; prefix the base URL so it also works
+// when the site is served from a subfolder (e.g. GitHub Pages at /my-3d-resume/).
+export const withBase = (url: string) =>
+  url.startsWith('/works/') ? `${import.meta.env.BASE_URL}${url.slice(1)}` : url

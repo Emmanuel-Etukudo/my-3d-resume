@@ -1,16 +1,14 @@
-import { useEffect, useRef, useState, type Ref } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type Ref } from 'react'
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion'
-import ReactMarkdown, { defaultUrlTransform } from 'react-markdown'
-import remarkGfm from 'remark-gfm'
-import rehypeRaw from 'rehype-raw'
 import { WORKS, SECTION_COVERS, type WorkListItem, type WorkSection, type WorksData } from '../data/works'
-import { getWorkDoc } from '../data/workDocs'
+import { getWorkDoc, withBase } from '../data/workDocs'
+
+// The markdown renderer (react-markdown + remark/rehype, ~100 kB) is only needed inside a detail page:
+// split it into its own chunk, fetched when the browser is idle after first paint.
+const loadWorkMarkdown = () => import('./WorkMarkdown')
+const WorkMarkdown = lazy(loadWorkMarkdown)
 
 const EASE = [0.22, 1, 0.36, 1]
-
-// Work media is referenced as /works/... in markdown; prefix the base URL so it also works from a subfolder
-// (e.g. GitHub Pages at /my-3d-resume/).
-const withBase = (url: string) => (url.startsWith('/works/') ? `${import.meta.env.BASE_URL}${url.slice(1)}` : url)
 
 // One row of the minimal list: work name on the left, data (meta / tags) on the right, hairline divider.
 // The row opens the detail page (slug), opens an external link (link without slug), or is inert ("soon").
@@ -196,17 +194,9 @@ function WorkDetail({
 
           {doc && doc.body ? (
             <div className="wk-md">
-              <ReactMarkdown
-                remarkPlugins={[remarkGfm]}
-                rehypePlugins={[rehypeRaw]}
-                urlTransform={(url) => withBase(defaultUrlTransform(url))}
-                components={{
-                  // links inside a write-up open in a new tab so the portfolio stays open
-                  a: ({ node: _node, ...props }) => <a {...props} target="_blank" rel="noopener noreferrer" />,
-                }}
-              >
-                {doc.body}
-              </ReactMarkdown>
+              <Suspense fallback={null}>
+                <WorkMarkdown body={doc.body} />
+              </Suspense>
             </div>
           ) : (
             <p className="wk-detail-desc">{data.detailPlaceholder}</p>
@@ -234,6 +224,12 @@ export default function Works({ innerRef }: { innerRef: Ref<HTMLElement> }) {
   const count = sections.length
 
   const [active, setActive] = useState<WorkListItem | null>(null) // the work item whose detail is open
+
+  // Prefetch the markdown chunk once the page has settled, so opening a detail is instant
+  useEffect(() => {
+    const t = setTimeout(() => void loadWorkMarkdown(), 4000)
+    return () => clearTimeout(t)
+  }, [])
 
   // Pin vertical scroll and turn it into a horizontal pan: measure how far (px) the row of cards can move; scroll progress → pan
   const galleryRef = useRef<HTMLDivElement>(null)

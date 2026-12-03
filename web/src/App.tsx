@@ -23,7 +23,7 @@ function Backdrop() {
 const COPY = {
   title: 'About Etukz',
   paragraphs: [
-    "I'm Etukz, a mobile engineer who ships production apps for regulated, multi-market products across Africa. I work in React Native and Flutter, and drop into Kotlin when the native side needs it: WebView bridges, attribution, push, over-the-air updates, and getting real-money apps through App Store review.",
+    "I'm Emmanuel (Etukz), a mobile engineer shipping regulated fintech and real-money gaming apps across multiple markets, from first build to App Store and Play Store approval.",
   ],
 }
 

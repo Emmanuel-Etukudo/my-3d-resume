@@ -12,7 +12,16 @@ useGLTF.preload(`${import.meta.env.BASE_URL}models/me.glb`)
 
 // Phone-screen images in camera-stop order: hero, one per résumé entry, works.
 const SCREEN_URLS = [HERO_SCREEN, ...ENTRY_SCREENS, WORKS_SCREEN].map((u) => `${import.meta.env.BASE_URL}${u}`)
-useTexture.preload(SCREEN_URLS)
+// Only the hero screenshot gates the loading screen; the rest load in the background after first paint
+useTexture.preload(SCREEN_URLS[0])
+
+// Screen textures: glTF UVs expect flipY=false; screenshots are sRGB.
+function prepScreenTex(t: THREE.Texture) {
+  t.flipY = false
+  t.colorSpace = THREE.SRGBColorSpace
+  t.anisotropy = 8
+  t.needsUpdate = true
+}
 
 // Unlit two-texture crossfade for the `screen` mesh, so screenshots aren't darkened by scene lighting.
 const SCREEN_VERT = /* glsl */ `
@@ -187,20 +196,44 @@ function Man2({
 
   const get = useThree((s) => s.get)
   const { scene, animations } = useGLTF(`${import.meta.env.BASE_URL}models/me.glb`)
-  const screenTex = useTexture(SCREEN_URLS) as THREE.Texture[]
+  const heroTex = useTexture(SCREEN_URLS[0]) as THREE.Texture
+  // One slot per stop; every slot shows the hero until its own screenshot arrives
+  const screenTex = useRef<THREE.Texture[]>(SCREEN_URLS.map(() => heroTex))
 
-  // Screen material: glTF UVs expect flipY=false; screenshots are sRGB.
-  const screenMat = useMemo(() => {
-    screenTex.forEach((t) => {
-      t.flipY = false
-      t.colorSpace = THREE.SRGBColorSpace
-      t.anisotropy = 8
-      t.needsUpdate = true
+  // Load the other screenshots in the background. A separate LoadingManager keeps them out of
+  // useProgress, so the loading screen doesn't wait for them.
+  useEffect(() => {
+    const loader = new THREE.TextureLoader(new THREE.LoadingManager())
+    const byUrl = new Map<string, THREE.Texture>([[SCREEN_URLS[0], heroTex]])
+    const loaded: THREE.Texture[] = []
+    let cancelled = false
+    SCREEN_URLS.forEach((url, i) => {
+      const hit = byUrl.get(url)
+      if (hit) {
+        screenTex.current[i] = hit
+        return
+      }
+      const tex = loader.load(url, (t) => {
+        if (cancelled) return
+        prepScreenTex(t)
+        SCREEN_URLS.forEach((u, j) => u === url && (screenTex.current[j] = t))
+      })
+      byUrl.set(url, tex)
+      loaded.push(tex)
     })
+    return () => {
+      cancelled = true
+      loaded.forEach((t) => t.dispose())
+    }
+  }, [heroTex])
+
+  // Screen material: unlit crossfade between two screenshots
+  const screenMat = useMemo(() => {
+    prepScreenTex(heroTex)
     return new THREE.ShaderMaterial({
       uniforms: {
-        uA: { value: screenTex[0] },
-        uB: { value: screenTex[0] },
+        uA: { value: heroTex },
+        uB: { value: heroTex },
         uMix: { value: 0 },
         uBright: { value: screenCfg.brightness },
       },
@@ -209,7 +242,7 @@ function Man2({
       toneMapped: false,
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [screenTex])
+  }, [heroTex])
 
   // Clone the model; collect eye objects, focus anchors, the glb camera, and per-anchor depth-of-field settings
   const { model, eyes, points, startPoint, glbCam, focusNode, dof } = useMemo(() => {
@@ -450,10 +483,11 @@ function Man2({
         frame <= RESUME_FRAMES
           ? frame / FRAMES_PER_NODE
           : M + THREE.MathUtils.clamp((frame - RESUME_FRAMES) / WORKS_ENTRANCE, 0, 1)
-      const i = THREE.MathUtils.clamp(Math.floor(p), 0, screenTex.length - 2)
+      const tex = screenTex.current
+      const i = THREE.MathUtils.clamp(Math.floor(p), 0, tex.length - 2)
       const u = screenMat.uniforms
-      u.uA.value = screenTex[i]
-      u.uB.value = screenTex[i + 1]
+      u.uA.value = tex[i]
+      u.uB.value = tex[i + 1]
       u.uMix.value = THREE.MathUtils.smoothstep(p - i, screenCfg.fadeStart, screenCfg.fadeEnd)
     }
 

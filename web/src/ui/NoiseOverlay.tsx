@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, invalidate, useFrame } from '@react-three/fiber'
 import { DoubleSide, Vector2 } from 'three'
+import { useStore } from '../store'
 
 // Full-screen film-grain overlay (ported from the speakio home page): its own Canvas + multiply blending,
 // frameloop="demand" throttled to ~0.8 fps, so it costs almost nothing.
-const CONFIG = { zIndex: 100, opacity: 0.5, alpha: 1 }
+// opacityLight: the multiply grain shows much more on the light theme, so it's toned down there
+const CONFIG = { zIndex: 100, opacity: 0.5, opacityLight: 0.22, alpha: 1 }
 const SHADER_VERSION = 'noise-v1'
 const num = (v: number) => v.toFixed(3)
 
@@ -100,6 +102,7 @@ function NoisePlane() {
 }
 
 export default function NoiseOverlay() {
+  const theme = useStore((s) => s.theme)
   // Mount on the client only to avoid SSR mismatches (this project is CSR-only; kept for consistency)
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
@@ -119,7 +122,7 @@ export default function NoiseOverlay() {
       }}
     >
       <Canvas
-        style={{ width: '100%', height: '100%', opacity: CONFIG.opacity, pointerEvents: 'none' }}
+        style={{ width: '100%', height: '100%', opacity: theme === 'light' ? CONFIG.opacityLight : CONFIG.opacity, pointerEvents: 'none' }}
         frameloop="demand"
         camera={{ position: [0, 0, 1] }}
         gl={{ alpha: true, antialias: false, powerPreference: 'high-performance' }}

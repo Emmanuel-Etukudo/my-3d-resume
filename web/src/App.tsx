@@ -37,13 +37,12 @@ const CONTACT_LINKS = [
 function Hero({ cueOpacity }: { cueOpacity: MotionValue<number> }) {
   const { title, paragraphs } = COPY
   const aboutRef = useRef(null)
-  // Start early: progress 0 when the top of .about is at 60% of the viewport, 1 when it reaches the top
-  const { scrollYProgress } = useScroll({
-    target: aboutRef,
-    offset: ['start 0.6', 'start start'],
-  })
-  // Opacity hits 0 when the top of .about rises to ~30vh: starting at 60%, at progress p the top is at 0.6×(1−p);
-  // setting that to 0.3 gives p = 0.5, hence the opacity range [0, 0.5]
+  // Driven by page scroll rather than the intro's position, so the intro is always sharp at the top of the
+  // page however tall it is: progress goes 0 → 1 over the first 60% of a viewport of scrolling.
+  const { scrollY } = useScroll()
+  const vh = typeof window !== 'undefined' ? window.innerHeight : 800
+  const scrollYProgress = useTransform(scrollY, [0, vh * 0.6], [0, 1])
+  // Fully faded and blurred halfway through (progress 0.5)
   const blur = useTransform(scrollYProgress, [0, 0.5], ['blur(0px)', 'blur(16px)'])
   const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0])
   // Parallax: the title rises faster and its letter-spacing widens; the body rises a little slower
@@ -92,7 +91,31 @@ function Hero({ cueOpacity }: { cueOpacity: MotionValue<number> }) {
   )
 }
 
+function ThemeToggle() {
+  const theme = useStore((s) => s.theme)
+  const setTheme = useStore((s) => s.setTheme)
+  const next = theme === 'dark' ? 'light' : 'dark'
+  return (
+    <button className="theme-toggle" onClick={() => setTheme(next)} aria-label={`Switch to ${next} mode`}>
+      {theme === 'dark' ? (
+        // sun: offer light mode
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+        </svg>
+      ) : (
+        // moon: offer dark mode
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+        </svg>
+      )}
+      {next === 'light' ? 'Light' : 'Dark'}
+    </button>
+  )
+}
+
 export default function App() {
+  const theme = useStore((s) => s.theme)
   const { scrollY } = useScroll()
   // Works overlay: progress from the works section's top entering at the viewport bottom to mid-viewport; drives the 3D darken + blur
   const worksRef = useRef(null)
@@ -100,11 +123,8 @@ export default function App() {
     target: worksRef,
     offset: ['start end', 'start center'],
   })
-  const fogBg = useTransform(
-    worksProgress,
-    [0, 1],
-    ['rgba(8, 11, 18, 0)', 'rgba(8, 11, 18, 0.41)'] // darkening halved (was 0.82)
-  )
+  // Works overlay fades in with scroll; its colour comes from the theme (.stage-fog in styles.css)
+  const fogOpacity = worksProgress
   const fogBlur = useTransform(worksProgress, [0, 1], ['blur(0px)', 'blur(10px)'])
   // Scroll darken: dim the 3D scene after leaving the hero so the résumé text stays readable
   const scrimOpacity = useTransform(scrollY, [0, 520], [0, 0.4])
@@ -131,7 +151,7 @@ export default function App() {
           camera={{ position: [0, 5, 19], fov: 39, near: 0.1, far: 500 }}
           gl={{ antialias: false, stencil: false, depth: true, toneMapping: THREE.ACESFilmicToneMapping }}
         >
-          <color attach="background" args={['#0a0e16']} />
+          <color attach="background" args={[theme === 'light' ? '#ecf0f7' : '#0a0e16']} />
           <Suspense fallback={null}>
             <Backdrop />
             <Scene />
@@ -145,7 +165,7 @@ export default function App() {
       {/* Fixed works overlay: darken only (halved); blur commented out for now */}
       <motion.div
         className="stage-fog"
-        style={{ background: fogBg /* , backdropFilter: fogBlur, WebkitBackdropFilter: fogBlur */ }}
+        style={{ opacity: fogOpacity /* , backdropFilter: fogBlur, WebkitBackdropFilter: fogBlur */ }}
         aria-hidden="true"
       />
 
@@ -175,6 +195,8 @@ export default function App() {
         <div className="hero-meta hm-bl">React Native · Flutter · Kotlin</div>
         <div className="hero-meta hm-right">Based in Ibadan, Nigeria</div>
       </motion.div>
+
+      <ThemeToggle />
 
       {/* Full-screen film-grain overlay (multiply blend) */}
       <NoiseOverlay />

@@ -6,6 +6,7 @@ import * as THREE from 'three'
 import Env from './Env'
 import { FOCUS_POINTS, FRAMES_PER_NODE } from '../data/focusPoints'
 import { HERO_SCREEN, ENTRY_SCREENS, WORKS_SCREEN } from '../data/screens'
+import { useStore } from '../store'
 
 useGLTF.preload(`${import.meta.env.BASE_URL}models/me.glb`)
 
@@ -45,8 +46,13 @@ const NODE_LINE = 0.3 // node "arrival" line: an entry locks to its node when it
 // Top/bottom gradient background sphere (wraps the camera); both colours adjustable
 function GradientBackground() {
   // The glb camera's FOV is narrow (~23°), so only a thin band of the gradient is visible; steepness stretches that band into a full transition
-  const top = '#6f906f'
-  const bottom = '#dbd3b5'
+  // Night (dark) and light palettes; the light one stays below the Bloom threshold so it doesn't haze.
+  const palette = {
+    dark: { top: '#1c2541', bottom: '#0d1321' },
+    light: { top: '#c5cfe2', bottom: '#e2e7f0' },
+  }
+  const theme = useStore((s) => s.theme)
+  const { top, bottom } = palette[theme]
   const steep = 1.4
 
   const uniforms = useMemo(
@@ -591,9 +597,11 @@ function Post2({
   dofBokehRef: MutableRefObject<number>
   dofRangeRef: MutableRefObject<number>
 }) {
+  const theme = useStore((s) => s.theme)
   const post = {
     bloomIntensity: 0.6,
-    bloomThreshold: 0.82,
+    bloomThreshold: 0.82, // light mode uses bloomThresholdLight so the bright background doesn't glow
+    bloomThresholdLight: 0.95,
     dof: true,
     startBokeh: 7.4,
     startRange: 2.0,
@@ -641,7 +649,7 @@ function Post2({
       <Bloom
         mipmapBlur
         intensity={post.bloomIntensity}
-        luminanceThreshold={post.bloomThreshold}
+        luminanceThreshold={theme === 'light' ? post.bloomThresholdLight : post.bloomThreshold}
         luminanceSmoothing={0.3}
       />
       <SMAA />

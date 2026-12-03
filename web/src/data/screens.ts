@@ -9,11 +9,12 @@ import { FOCUS_POINTS } from './focusPoints'
 export const HERO_SCREEN = 'images/screens/hero.webp'
 
 export const ENTRY_SCREENS: readonly string[] = [
-  'images/screens/1-choplife.webp', // ChopLife Gaming
-  'images/screens/2-whallex.webp', // Whallex
+  'images/screens/1-tournamenteer.webp', // University of Ibadan — thesis app
+  'images/screens/2-siyonna.webp', // Summa Logix — Siyonna
   'images/screens/3-easyshare.webp', // EasyShare
   'images/screens/4-alma.webp', // Msameson — Alma
-  'images/screens/5-siyonna.webp', // Summa Logix — Siyonna
+  'images/screens/5-choplife.webp', // ChopLife Gaming
+  'images/screens/6-whallex.webp', // Whallex
 ]
 
 export const WORKS_SCREEN = HERO_SCREEN

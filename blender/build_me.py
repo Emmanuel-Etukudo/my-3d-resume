@@ -53,18 +53,19 @@ AUTHOR_ASPECT = 16 / 9  # aspect used to compute horizontal framing (sx)
 STOPS = [
     # hero
     dict(frame=0,   az=28,  el=6,   dist=4.4, roll=0,  sx=0.62, sy=0.52, target=(0, 0)),
-    # résumé entries 1..5
+    # résumé entries 1..6 (oldest → newest)
     dict(frame=50,  az=-16, el=4,   dist=3.6, roll=2,  sx=0.34, sy=0.52, target=(0, 0)),
     dict(frame=100, az=38,  el=10,  dist=3.6, roll=-5, sx=0.35, sy=0.52, target=(0, 0)),
     dict(frame=150, az=-8,  el=25,  dist=3.8, roll=0,  sx=0.35, sy=0.50, target=(0, 0)),
     dict(frame=200, az=-38, el=-12, dist=3.6, roll=5,  sx=0.35, sy=0.52, target=(0, 0)),
-    dict(frame=250, az=12,  el=5,   dist=3.8, roll=0,  sx=0.35, sy=0.52, target=(0, 0)),
+    dict(frame=250, az=24,  el=14,  dist=3.6, roll=-3, sx=0.35, sy=0.52, target=(0, 0)),
+    dict(frame=300, az=12,  el=5,   dist=3.8, roll=0,  sx=0.35, sy=0.52, target=(0, 0)),
     # works: entrance (gallery slides up) then the phone pans out to the left
-    dict(frame=300, az=4,   el=5,   dist=4.0, roll=0,  sx=0.33, sy=0.52, target=(0, 0)),
-    dict(frame=350, az=4,   el=5,   dist=4.0, roll=0,  sx=-0.30, sy=0.52, target=(0, 0)),
+    dict(frame=350, az=4,   el=5,   dist=4.0, roll=0,  sx=0.33, sy=0.52, target=(0, 0)),
+    dict(frame=400, az=4,   el=5,   dist=4.0, roll=0,  sx=-0.30, sy=0.52, target=(0, 0)),
 ]
 # Résumé entries = stops between the hero and the works tail.
-N_ENTRIES = 5
+N_ENTRIES = 6
 # Easing between stops: "smooth" (ease in/out at every stop) or "linear".
 # Scene.tsx already pauses at each stop while scrolling, so this is a gentle extra.
 EASE = "smooth"

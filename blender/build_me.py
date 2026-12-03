@@ -70,6 +70,9 @@ N_ENTRIES = 6
 # Scene.tsx already pauses at each stop while scrolling, so this is a gentle extra.
 EASE = "smooth"
 
+# Phone body colour (sRGB hex). Graphite, so the screen is the brightest part of the phone.
+CASE_COLOR = "#24272d"
+
 # Draco is off: the mesh is tiny (~1.5k verts), and Draco would add a ~300 kB decoder download.
 DRACO = False
 
@@ -180,6 +183,20 @@ def finish_screen(screen, meshes):
     w, h = x1 - x0, z1 - z0
     log(f"screen {w:.3f} x {h:.3f} (aspect 1:{h / w:.2f}) at y={max(v.co.y for v in vs):.4f}")
     return dict(w=w, h=h, y=max(v.co.y for v in vs))
+
+
+def srgb_to_linear(hex_color):
+    def ch(c):
+        c = int(c, 16) / 255
+        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+    h = hex_color.lstrip("#")
+    return (ch(h[0:2]), ch(h[2:4]), ch(h[4:6]), 1.0)
+
+
+def recolor_case():
+    mat = bpy.data.materials.get("PhoneCase_Mat")
+    if mat and mat.node_tree:
+        mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = srgb_to_linear(CASE_COLOR)
 
 
 def join_body(meshes, screen):
@@ -304,6 +321,7 @@ def main():
     meshes, screen, front_cam = import_phone()
     orient(meshes, screen, front_cam)
     info = finish_screen(screen, meshes)
+    recolor_case()
     join_body(meshes, screen)
     add_camera(info["y"])
     names = add_focus(info["y"])

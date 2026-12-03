@@ -8,7 +8,7 @@ import { getWorkDoc } from '../data/workDocs'
 
 const EASE = [0.22, 1, 0.36, 1]
 
-// 极简清单的一行：作品名靠左、数据(播放量/标签)靠右、发丝线分隔；整行可点开全屏详情
+// One row of the minimal list: work name on the left, data (views / tags) on the right, hairline divider; the whole row opens the full-screen detail
 function WorkLine({ item, onOpen }: { item: WorkListItem; onOpen: (item: WorkListItem) => void }) {
   const hasMeta = item.meta || (item.tags && item.tags.length)
   return (
@@ -31,7 +31,7 @@ function WorkLine({ item, onOpen }: { item: WorkListItem; onOpen: (item: WorkLis
   )
 }
 
-// 一张全高板块卡：左侧整高配图，右侧文字（编号 + 标题 + 清单）
+// A full-height section card: full-height image on the left, text on the right (number + title + list)
 function SectionCard({
   section,
   data,
@@ -64,7 +64,7 @@ function SectionCard({
   )
 }
 
-// 板块内的作品清单（items 扁平 / groups 分组 / awards · footer 底部小字）
+// A section's list of works (flat items / grouped groups / awards · footer small print)
 function SectionWorks({
   section,
   data,
@@ -111,8 +111,8 @@ function SectionWorks({
   )
 }
 
-// 全屏沉浸详情：渲染该作品的 md（banner + 标题 + markdown 正文 + 外链）；
-// 无 md 时回退到占位 banner + meta/标签简介
+// Full-screen immersive detail: renders the work's md (banner + title + markdown body + external link);
+// without an md, falls back to a placeholder banner + meta/tags summary
 function WorkDetail({
   item,
   data,
@@ -126,10 +126,10 @@ function WorkDetail({
   const doc = getWorkDoc(item.slug)
   const title = (doc && doc.title) || item.name
   const banner = doc && doc.banner
-  // 有 md 详情时展示完整信息；无 md 时详情页只保留标题 + 统一占位文案
+  // With an md, show the full details; without one, the detail page keeps only the title + shared placeholder copy
   const link = doc ? doc.link || item.link : null
   const tags = doc ? doc.tags || item.tags : null
-  // 副标题不含年份；标签单独做 badge 展示
+  // The subtitle excludes the year; tags are shown separately as badges
   const sub = doc ? [item.meta, doc.role].filter(Boolean).join('  ·  ') : ''
 
   return (
@@ -185,7 +185,7 @@ function WorkDetail({
               </ReactMarkdown>
             </div>
           ) : (
-            // 无 md：演示详情页支持的组件 —— 介绍文本 + 图片/视频占位 + 跳转按钮
+            // No md: demo the components the detail page supports — intro text + image/video placeholder + link button
             <>
               <p className="wk-detail-desc">{data.detailPlaceholder}</p>
               <div className="wk-detail-ph-img" aria-hidden="true">
@@ -218,9 +218,9 @@ export default function Works({ lang, innerRef }: { lang: 'en' | 'zh'; innerRef:
   const sections = data.sections
   const count = sections.length
 
-  const [active, setActive] = useState<WorkListItem | null>(null) // 当前打开详情的作品 item
+  const [active, setActive] = useState<WorkListItem | null>(null) // the work item whose detail is open
 
-  // 竖滚 pin 转横移：测量整排卡片的实际可横移距离（px），竖滚进度 → 横移
+  // Pin vertical scroll and turn it into a horizontal pan: measure how far (px) the row of cards can move; scroll progress → pan
   const galleryRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({
@@ -228,7 +228,7 @@ export default function Works({ lang, innerRef }: { lang: 'en' | 'zh'; innerRef:
     offset: ['start start', 'end end'],
   })
 
-  // track 实际宽度 - 视口宽 = 需要横移的距离；随尺寸/语言变化重测
+  // track width − viewport width = distance to pan; re-measured on resize / language change
   const [scrollRange, setScrollRange] = useState(0)
   useEffect(() => {
     const el = trackRef.current
@@ -244,12 +244,12 @@ export default function Works({ lang, innerRef }: { lang: 'en' | 'zh'; innerRef:
     }
   }, [count, lang])
 
-  // px 数值插值（比 vw 字符串更顺）；竖滚行程与横移 1:1
+  // Interpolate px numbers (smoother than vw strings); vertical scroll distance maps 1:1 to the pan
   const x = useTransform(scrollYProgress, [0, 1], [0, -scrollRange])
-  // 横移到底时「继续下滑」提示渐隐
+  // Fade out the "keep scrolling" hint when the pan reaches the end
   const hintOpacity = useTransform(scrollYProgress, [0.85, 1], [1, 0])
 
-  // 详情打开时锁滚动 + ESC 关闭
+  // Lock scrolling while a detail is open + close on ESC
   useEffect(() => {
     if (!active) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setActive(null)

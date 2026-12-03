@@ -10,7 +10,7 @@ import LoadingScreen from './ui/LoadingScreen'
 import { useStore } from './store'
 
 function Backdrop() {
-  // 点击空白处收起详情
+  // Click on empty space to close the detail view
   const setActive = useStore((s) => s.setActive)
   return (
     <mesh position={[0, 0, -40]} onClick={() => setActive(null)}>
@@ -37,16 +37,16 @@ const CONTACT_LINKS = [
 function Hero({ cueOpacity }: { cueOpacity: MotionValue<number> }) {
   const { title, paragraphs } = COPY
   const aboutRef = useRef(null)
-  // 触发起点提前：about 顶部位于视口 60% 处即开始（offset[0] 进度 0），到达顶部为进度 1
+  // Start early: progress 0 when the top of .about is at 60% of the viewport, 1 when it reaches the top
   const { scrollYProgress } = useScroll({
     target: aboutRef,
     offset: ['start 0.6', 'start start'],
   })
-  // 透明度在 about 顶部升到约 30vh 时归 0：起点 60%→进度 p 时顶部在 0.6×(1−p)，
-  // 令 =0.3 解得 p=0.5，故 opacity 区间 [0, 0.5]
+  // Opacity hits 0 when the top of .about rises to ~30vh: starting at 60%, at progress p the top is at 0.6×(1−p);
+  // setting that to 0.3 gives p = 0.5, hence the opacity range [0, 0.5]
   const blur = useTransform(scrollYProgress, [0, 0.5], ['blur(0px)', 'blur(16px)'])
   const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0])
-  // 视差：标题上升更快、字距随滚动拉开；正文上升慢一点
+  // Parallax: the title rises faster and its letter-spacing widens; the body rises a little slower
   const titleY = useTransform(scrollYProgress, [0, 1], [0, -96])
   const bodyY = useTransform(scrollYProgress, [0, 1], [0, -52])
   const titleSpacing = useTransform(scrollYProgress, [0, 1], ['0.01em', '0.42em'])
@@ -58,7 +58,7 @@ function Hero({ cueOpacity }: { cueOpacity: MotionValue<number> }) {
         ref={aboutRef}
         style={{ filter: blur, opacity }}
       >
-        {/* 入场动画放内层，避免其 fill 锁住 opacity 覆盖外层滚动 opacity */}
+        {/* Entrance animation lives on the inner element so its fill doesn't lock opacity and override the outer scroll opacity */}
         <div className="about-intro">
           <motion.h1 className="about-title" style={{ y: titleY, letterSpacing: titleSpacing }}>
             {title}
@@ -94,7 +94,7 @@ function Hero({ cueOpacity }: { cueOpacity: MotionValue<number> }) {
 
 export default function App() {
   const { scrollY } = useScroll()
-  // 作品区蒙层：以作品区顶部从视口底进入到视口中部的进度，驱动 3D 渐暗 + 模糊
+  // Works overlay: progress from the works section's top entering at the viewport bottom to mid-viewport; drives the 3D darken + blur
   const worksRef = useRef(null)
   const { scrollYProgress: worksProgress } = useScroll({
     target: worksRef,
@@ -103,27 +103,27 @@ export default function App() {
   const fogBg = useTransform(
     worksProgress,
     [0, 1],
-    ['rgba(8, 11, 18, 0)', 'rgba(8, 11, 18, 0.41)'] // 压暗减半（原 0.82）
+    ['rgba(8, 11, 18, 0)', 'rgba(8, 11, 18, 0.41)'] // darkening halved (was 0.82)
   )
   const fogBlur = useTransform(worksProgress, [0, 1], ['blur(0px)', 'blur(10px)'])
-  // 滚动渐暗：离开首屏后压暗 3D 场景，保证履历文字可读
+  // Scroll darken: dim the 3D scene after leaving the hero so the résumé text stays readable
   const scrimOpacity = useTransform(scrollY, [0, 520], [0, 0.4])
-  // 首屏滚动提示随之淡出
+  // The hero scroll cue fades out with it
   const cueOpacity = useTransform(scrollY, [0, 160], [1, 0])
-  // 首屏底部渐变底色：开始滑动后淡出
+  // Hero bottom gradient: fades out once scrolling starts
   const heroGradientOpacity = useTransform(scrollY, [0, 240], [1, 0])
-  // 磨砂右轨：进入履历区后淡入（首屏不磨砂）
+  // Frosted right rail: fades in on entering the résumé (the hero isn't frosted)
   const vh = typeof window !== 'undefined' ? window.innerHeight : 800
   const railOpacity = useTransform(scrollY, [vh * 0.5, vh * 1.1], [0, 1])
-  // 首屏装饰画框/角标：滚动后淡出
+  // Hero decorative frame / corner marks: fade out on scroll
   const heroChromeOpacity = useTransform(scrollY, [0, 280], [1, 0])
 
   return (
     <>
-      {/* 加载遮罩：模型全部加载完成前覆盖全屏，完成后淡出 */}
+      {/* Loading mask: covers the screen until the model has fully loaded, then fades out */}
       <LoadingScreen />
 
-      {/* 固定的 3D 背景 */}
+      {/* Fixed 3D background */}
       <div className="scene-bg">
         <Canvas
           shadows={{ type: THREE.PCFShadowMap }}
@@ -139,20 +139,20 @@ export default function App() {
         </Canvas>
       </div>
 
-      {/* 滚动渐暗蒙层 */}
+      {/* Scroll darken overlay */}
       <motion.div className="scrim" style={{ opacity: scrimOpacity }} aria-hidden="true" />
 
-      {/* 作品区固定蒙层：仅压暗（减半），模糊先注释掉 */}
+      {/* Fixed works overlay: darken only (halved); blur commented out for now */}
       <motion.div
         className="stage-fog"
         style={{ background: fogBg /* , backdropFilter: fogBlur, WebkitBackdropFilter: fogBlur */ }}
         aria-hidden="true"
       />
 
-      {/* 固定磨砂右轨（进入履历区淡入） */}
+      {/* Fixed frosted right rail (fades in at the résumé) */}
       <motion.div className="glass-rail" style={{ opacity: railOpacity }} aria-hidden="true" />
 
-      {/* 首屏底部渐变底色，滚动后淡出 —— 暂时注释查看效果 */}
+      {/* Hero bottom gradient, fades out on scroll — commented out for now to compare */}
       {/* <motion.div
         className="hero-gradient"
         style={{ opacity: heroGradientOpacity }}
@@ -160,7 +160,7 @@ export default function App() {
       /> */}
 
 
-      {/* 首屏装饰：发丝内框 + 四角定位标 + 角标元数据（随滚动淡出） */}
+      {/* Hero decoration: hairline inner frame + four corner marks + corner metadata (fades out on scroll) */}
       <motion.div className="hero-chrome" style={{ opacity: heroChromeOpacity }} aria-hidden="true">
         <div className="hero-frame" />
         <span className="hero-mark tl">+</span>
@@ -176,10 +176,10 @@ export default function App() {
         <div className="hero-meta hm-right">Based in Ibadan, Nigeria</div>
       </motion.div>
 
-      {/* 全屏胶片噪点蒙层（multiply 混合） */}
+      {/* Full-screen film-grain overlay (multiply blend) */}
       <NoiseOverlay />
 
-      {/* 可滚动内容 */}
+      {/* Scrollable content */}
       <main className="content">
         <Hero cueOpacity={cueOpacity} />
         <Resume />

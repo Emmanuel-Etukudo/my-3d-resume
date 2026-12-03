@@ -1,14 +1,14 @@
-# 仓库根级忽略（前端应用自身的忽略规则见 web/.gitignore）
+# Repo-level ignores (the web app's own rules are in web/.gitignore)
 
-# 系统 / 编辑器
+# OS / editor
 .DS_Store
 *.log
 
-# 本地工具与部署产物（含本地路径/服务器信息，不入库）
+# Local tooling and deploy output (contains local paths / server details; never committed)
 .claude/
 deploy/
 
-# Blender 自动备份
+# Blender auto-backups
 *.blend1
 *.blend2
 

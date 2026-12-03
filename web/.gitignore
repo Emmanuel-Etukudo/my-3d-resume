@@ -8,10 +8,8 @@ dist-ssr
 .playwright-mcp
 *.log
 
-# Work media (videos / large images): large and personal, kept out of git.
-# Only the section cover placeholders (public/works/covers/) are kept; host other media yourself or on a CDN.
-public/works/*
-!public/works/covers/
+# Work media in public/works/ is committed: keep it small (WebP, ~480px wide screenshots).
+# Videos or large originals belong outside the repo (e.g. /screens-src or a CDN).
 
 # Compression script log
 scripts/compress-media.log

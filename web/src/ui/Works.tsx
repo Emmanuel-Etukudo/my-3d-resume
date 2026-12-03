@@ -1,32 +1,52 @@
 import { useEffect, useRef, useState, type Ref } from 'react'
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion'
-import ReactMarkdown from 'react-markdown'
+import ReactMarkdown, { defaultUrlTransform } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeRaw from 'rehype-raw'
-import { WORKS, SECTION_COVERS, type WorkListItem, type WorkSection, type WorksLang } from '../data/works'
+import { WORKS, SECTION_COVERS, type WorkListItem, type WorkSection, type WorksData } from '../data/works'
 import { getWorkDoc } from '../data/workDocs'
 
 const EASE = [0.22, 1, 0.36, 1]
 
-// One row of the minimal list: work name on the left, data (views / tags) on the right, hairline divider; the whole row opens the full-screen detail
-function WorkLine({ item, onOpen }: { item: WorkListItem; onOpen: (item: WorkListItem) => void }) {
-  const hasMeta = item.meta || (item.tags && item.tags.length)
+// Work media is referenced as /works/... in markdown; prefix the base URL so it also works from a subfolder
+// (e.g. GitHub Pages at /my-3d-resume/).
+const withBase = (url: string) => (url.startsWith('/works/') ? `${import.meta.env.BASE_URL}${url.slice(1)}` : url)
+
+// One row of the minimal list: work name on the left, data (meta / tags) on the right, hairline divider.
+// The row opens the detail page (slug), opens an external link (link without slug), or is inert ("soon").
+function WorkLine({ item, data, onOpen }: { item: WorkListItem; data: WorksData; onOpen: (item: WorkListItem) => void }) {
+  const hasMeta = item.meta || (item.tags && item.tags.length) || item.soon
+  const content = (
+    <>
+      <span className="wk-line-name">{item.name}</span>
+      {hasMeta && (
+        <span className="wk-line-meta">
+          {item.soon && <span className="wk-line-tag">{data.soonLabel}</span>}
+          {item.meta && <span className="wk-line-num">{item.meta}</span>}
+          {item.tags &&
+            item.tags.map((t, i) => (
+              <span key={i} className="wk-line-tag">
+                {t}
+              </span>
+            ))}
+          {item.link && !item.slug && <span aria-hidden="true">↗</span>}
+        </span>
+      )}
+    </>
+  )
   return (
-    <li className="wk-line">
-      <button className="wk-line-btn" onClick={() => onOpen(item)}>
-        <span className="wk-line-name">{item.name}</span>
-        {hasMeta && (
-          <span className="wk-line-meta">
-            {item.meta && <span className="wk-line-num">{item.meta}</span>}
-            {item.tags &&
-              item.tags.map((t, i) => (
-                <span key={i} className="wk-line-tag">
-                  {t}
-                </span>
-              ))}
-          </span>
-        )}
-      </button>
+    <li className={item.soon ? 'wk-line is-soon' : 'wk-line'}>
+      {item.soon ? (
+        <div className="wk-line-btn">{content}</div>
+      ) : item.link && !item.slug ? (
+        <a className="wk-line-btn" href={item.link} target="_blank" rel="noopener noreferrer">
+          {content}
+        </a>
+      ) : (
+        <button className="wk-line-btn" onClick={() => onOpen(item)}>
+          {content}
+        </button>
+      )}
     </li>
   )
 }
@@ -38,7 +58,7 @@ function SectionCard({
   onOpen,
 }: {
   section: WorkSection
-  data: WorksLang
+  data: WorksData
   onOpen: (item: WorkListItem) => void
 }) {
   const [coverError, setCoverError] = useState(false)
@@ -71,7 +91,7 @@ function SectionWorks({
   onOpen,
 }: {
   section: WorkSection
-  data: WorksLang
+  data: WorksData
   onOpen: (item: WorkListItem) => void
 }) {
   return (
@@ -79,7 +99,7 @@ function SectionWorks({
       {section.items && (
         <ul className="wk-list">
           {section.items.map((it, i) => (
-            <WorkLine key={i} item={it} onOpen={onOpen} />
+            <WorkLine key={i} item={it} data={data} onOpen={onOpen} />
           ))}
         </ul>
       )}
@@ -88,23 +108,19 @@ function SectionWorks({
         section.groups.map((g, gi) => (
           <div key={gi} className="wk-sub">
             <div className="wk-sub-head">{g.heading}</div>
-            <ul className="wk-list">
+            <ul className="wk-chips">
               {g.items.map((it, i) => (
-                <WorkLine key={i} item={{ name: it }} onOpen={onOpen} />
+                <li key={i} className="wk-chip">
+                  {it}
+                </li>
               ))}
             </ul>
           </div>
         ))}
 
-      {(section.awards || section.footer) && (
+      {section.footer && (
         <div className="wk-foot">
-          {section.awards && (
-            <p className="wk-foot-line">
-              <span className="wk-foot-label">{data.awardsLabel}</span>
-              <span className="wk-foot-val accent">{section.awards.join('  ·  ')}</span>
-            </p>
-          )}
-          {section.footer && <p className="wk-foot-line">{section.footer}</p>}
+          <p className="wk-foot-line">{section.footer}</p>
         </div>
       )}
     </div>
@@ -119,13 +135,13 @@ function WorkDetail({
   onClose,
 }: {
   item: WorkListItem
-  data: WorksLang
+  data: WorksData
   onClose: () => void
 }) {
   const [bannerError, setBannerError] = useState(false)
   const doc = getWorkDoc(item.slug)
   const title = (doc && doc.title) || item.name
-  const banner = doc && doc.banner
+  const banner = doc && doc.banner ? withBase(doc.banner) : null
   // With an md, show the full details; without one, the detail page keeps only the title + shared placeholder copy
   const link = doc ? doc.link || item.link : null
   const tags = doc ? doc.tags || item.tags : null
@@ -180,21 +196,20 @@ function WorkDetail({
 
           {doc && doc.body ? (
             <div className="wk-md">
-              <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
+              <ReactMarkdown
+                remarkPlugins={[remarkGfm]}
+                rehypePlugins={[rehypeRaw]}
+                urlTransform={(url) => withBase(defaultUrlTransform(url))}
+                components={{
+                  // links inside a write-up open in a new tab so the portfolio stays open
+                  a: ({ node: _node, ...props }) => <a {...props} target="_blank" rel="noopener noreferrer" />,
+                }}
+              >
                 {doc.body}
               </ReactMarkdown>
             </div>
           ) : (
-            // No md: demo the components the detail page supports — intro text + image/video placeholder + link button
-            <>
-              <p className="wk-detail-desc">{data.detailPlaceholder}</p>
-              <div className="wk-detail-ph-img" aria-hidden="true">
-                <span className="wk-detail-ph-img-label">{data.phImageLabel}</span>
-              </div>
-              <span className="wk-detail-link is-ph" role="button" aria-disabled="true">
-                {data.phButtonLabel} <span aria-hidden="true">↗</span>
-              </span>
-            </>
+            <p className="wk-detail-desc">{data.detailPlaceholder}</p>
           )}
 
           {link && (
@@ -213,8 +228,8 @@ function WorkDetail({
   )
 }
 
-export default function Works({ lang, innerRef }: { lang: 'en' | 'zh'; innerRef: Ref<HTMLElement> }) {
-  const data = WORKS[lang]
+export default function Works({ innerRef }: { innerRef: Ref<HTMLElement> }) {
+  const data = WORKS
   const sections = data.sections
   const count = sections.length
 
@@ -228,7 +243,7 @@ export default function Works({ lang, innerRef }: { lang: 'en' | 'zh'; innerRef:
     offset: ['start start', 'end end'],
   })
 
-  // track width − viewport width = distance to pan; re-measured on resize / language change
+  // track width − viewport width = distance to pan; re-measured on resize
   const [scrollRange, setScrollRange] = useState(0)
   useEffect(() => {
     const el = trackRef.current
@@ -242,7 +257,7 @@ export default function Works({ lang, innerRef }: { lang: 'en' | 'zh'; innerRef:
       ro.disconnect()
       window.removeEventListener('resize', measure)
     }
-  }, [count, lang])
+  }, [count])
 
   // Interpolate px numbers (smoother than vw strings); vertical scroll distance maps 1:1 to the pan
   const x = useTransform(scrollYProgress, [0, 1], [0, -scrollRange])
@@ -263,7 +278,7 @@ export default function Works({ lang, innerRef }: { lang: 'en' | 'zh'; innerRef:
   }, [active])
 
   return (
-    <section className="works" lang={lang} ref={innerRef}>
+    <section className="works" lang="en" ref={innerRef}>
       <div
         className="wk-gallery"
         ref={galleryRef}

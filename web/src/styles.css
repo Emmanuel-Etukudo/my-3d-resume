@@ -1020,9 +1020,48 @@ canvas {
   color: rgba(var(--ink-rgb), 0.3);
 }
 
-/* Groups (other sections): small heading + the same list style */
+/* No leading dot before the first piece of row data */
+.wk-line-meta > :first-child::before {
+  content: none;
+}
+
+/* Link rows (external link instead of a detail page) */
+a.wk-line-btn {
+  text-decoration: none;
+}
+
+/* "Coming soon" rows: listed but inert */
+.wk-line.is-soon .wk-line-btn {
+  cursor: default;
+}
+.wk-line.is-soon .wk-line-btn:hover {
+  padding-left: 0;
+}
+.wk-line.is-soon .wk-line-name,
+.wk-line.is-soon .wk-line-btn:hover .wk-line-name {
+  color: rgba(var(--ink-rgb), 0.55);
+}
+
+/* Plain-text groups (Toolbox): small heading + chips */
+.wk-chips {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wk-chip {
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: clamp(11px, 1.05vw, 13px);
+  line-height: 1.4;
+  color: rgba(var(--ink-rgb), 0.85);
+  background: rgba(var(--ink-rgb), 0.04);
+}
+
+/* Groups: small heading + list or chips */
 .wk-sub {
-  margin-top: clamp(28px, 4vh, 44px);
+  margin-top: clamp(16px, 2.6vh, 28px);
 }
 .wk-sub:first-of-type {
   margin-top: 0;
@@ -1032,7 +1071,7 @@ canvas {
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--muted);
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 
 /* Bottom small print: awards / tech */
@@ -1289,6 +1328,21 @@ canvas {
   padding: 0.15em 0.4em;
   border-radius: 5px;
   background: rgba(var(--ink-rgb), 0.06);
+}
+
+/* Row of phone screenshots inside a detail page: <div class="wk-shots"><img …><img …></div> */
+.wk-md .wk-shots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 1.6em 0;
+}
+.wk-md .wk-shots img {
+  width: min(220px, calc(50% - 8px));
+  height: auto;
+  margin: 0;
+  border-radius: 18px;
+  border: 1px solid var(--line);
 }
 
 /* External link button */

@@ -205,7 +205,7 @@ export default function App() {
       <main className="content">
         <Hero cueOpacity={cueOpacity} />
         <Resume />
-        <Works lang="en" innerRef={worksRef} />
+        <Works innerRef={worksRef} />
         <footer className="site-credits">
           <p>© {new Date().getFullYear()} Emmanuel Etukudo</p>
           <p>

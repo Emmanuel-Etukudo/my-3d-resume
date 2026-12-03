@@ -17,6 +17,20 @@ npm run build      # type-check + bundle to web/dist
 npm run lint
 ```
 
+## Deploy
+
+Hosted on **Cloudflare Pages**, connected to this GitHub repo: every push to `main` goes live and other
+branches get preview URLs. Build settings in the Cloudflare dashboard:
+
+| Setting | Value |
+| --- | --- |
+| Root directory | `web` |
+| Build command | `npm run build` |
+| Build output directory | `dist` |
+| Environment variable | `NODE_VERSION` = `20` |
+
+The build is a plain static site with relative paths (`base: './'`), so any static host works.
+
 ## How the pieces fit
 
 | What | Where |

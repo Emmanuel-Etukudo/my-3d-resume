@@ -31,6 +31,20 @@ branches get preview URLs. Build settings in the Cloudflare dashboard:
 
 The build is a plain static site with relative paths (`base: './'`), so any static host works.
 
+### Caching
+
+`web/public/_headers` sets how long browsers keep files:
+
+- **Always fresh:** `index.html`, and everything Vite builds (JS, CSS, fonts). A built file's name includes a
+  hash of its content, so any change gives it a new name; and all text (hero copy, résumé, works list, write-ups) is bundled into the JS,
+  so content edits show up immediately after a deploy.
+- **Cached for a day:** `/models/`, `/textures/`, `/images/`, `/works/` (the phone model, lighting map,
+  screenshots, covers and work media). Returning visitors may see the old version of a replaced file for
+  up to a day; first-time visitors always get the new one.
+
+If an image or model change must show at once, **save it under a new file name** (and update the path),
+or lower `max-age` in `_headers`.
+
 ## How the pieces fit
 
 | What | Where |

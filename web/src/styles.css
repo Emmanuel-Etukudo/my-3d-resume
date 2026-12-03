@@ -361,15 +361,6 @@ canvas {
   }
 }
 
-/* Chinese body text: the Latin serif has no CJK glyphs, so switch to system CJK fonts and loosen line-height */
-.about[lang='zh'] .about-body {
-  font-family: 'Chiron GoRound TC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  font-weight: 400;
-  font-size: clamp(8.8px, 0.92vw, 12.8px);
-  line-height: 1.7;
-  letter-spacing: 0.02em;
-}
-
 /* ---------- Theme toggle (top right) ---------- */
 .theme-toggle {
   position: fixed;
@@ -485,25 +476,6 @@ canvas {
   color: var(--ink);
 }
 
-/* Company logo chip: black line art on a beige card, so it stays visible and keeps the brand colours */
-.tl-logo-chip {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  padding: 5px;
-  background: var(--ink);
-  border-radius: 9px;
-}
-
-.tl-logo-chip img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
 .tl-role {
   margin-top: 0.35em;
   font-size: 15px;
@@ -531,101 +503,6 @@ canvas {
   position: absolute;
   left: 0;
   color: var(--muted);
-}
-
-.tl-group {
-  margin-top: 1.8em;
-}
-
-.tl-group-head {
-  display: flex;
-  align-items: center;
-  gap: 0.6em;
-  flex-wrap: wrap;
-  font-size: clamp(15px, 1.9vw, 19px);
-  font-weight: 600;
-  color: var(--ink);
-}
-
-/* Creator avatar logo */
-.tl-group-logo {
-  flex: none;
-  width: 36px;
-  height: 36px;
-  border-radius: 9px;
-  overflow: hidden;
-  background: rgba(var(--ink-rgb), 0.06);
-}
-
-.tl-group-logo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.tl-group-sub {
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 0.04em;
-  color: var(--muted);
-}
-
-/* Row of platform logos */
-.tl-logos {
-  display: flex;
-  gap: 12px;
-  margin-top: 1.4em;
-}
-
-.tl-logo {
-  pointer-events: auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  color: rgba(var(--ink-rgb), 0.92);
-  background: rgba(var(--ink-rgb), 0.05);
-  border: 1px solid rgba(var(--ink-rgb), 0.32);
-  border-radius: 50%;
-  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
-}
-
-.tl-logo svg {
-  width: 20px;
-  height: 20px;
-}
-
-.tl-logo:hover {
-  color: var(--ink);
-  border-color: rgba(var(--ink-rgb), 0.4);
-  background: rgba(var(--ink-rgb), 0.06);
-  transform: translateY(-2px);
-}
-
-/* ZOOOP animated logo */
-.zooop-logo-link {
-  pointer-events: auto;
-  display: inline-flex;
-  color: var(--ink);
-  transition: color 0.2s ease;
-}
-
-.zooop-logo-link:hover {
-  color: var(--accent);
-}
-
-.zooop-logo {
-  display: block;
-  height: 20.8px;
-  width: auto;
-}
-
-/* Chinese résumé: slightly looser line-height reads better */
-.resume[lang='zh'] .tl-points li,
-.resume[lang='zh'] .tl-role {
-  line-height: 1.75;
 }
 
 /* ---------- Top signature small print ---------- */
@@ -1186,9 +1063,25 @@ canvas {
   letter-spacing: 0.04em;
 }
 
-/* Chinese works section: looser line-height */
-.works[lang='zh'] .wk-line-name {
-  line-height: 1.5;
+/* ---------- Site credits (end of page) ---------- */
+.site-credits {
+  position: relative;
+  z-index: 5;
+  padding: 48px 24px 56px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+.site-credits a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.site-credits a:hover {
+  color: var(--accent);
 }
 
 /* ---------- Work full-screen immersive detail ---------- */

@@ -206,6 +206,27 @@ export default function App() {
         <Hero cueOpacity={cueOpacity} />
         <Resume />
         <Works lang="en" innerRef={worksRef} />
+        <footer className="site-credits">
+          <p>© {new Date().getFullYear()} Emmanuel Etukudo</p>
+          <p>
+            3D phone:{' '}
+            <a href="https://skfb.ly/owJHu" target="_blank" rel="noopener noreferrer">
+              “Low Poly Mobile Phone”
+            </a>{' '}
+            by kimmy.k, licensed under{' '}
+            <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">
+              CC BY 4.0
+            </a>
+            ; modified.
+          </p>
+          <p>
+            Built on{' '}
+            <a href="https://github.com/dayinji/sen-3d-resume" target="_blank" rel="noopener noreferrer">
+              sen-3d-resume
+            </a>{' '}
+            by Sen Zheng (MIT).
+          </p>
+        </footer>
       </main>
     </>
   )

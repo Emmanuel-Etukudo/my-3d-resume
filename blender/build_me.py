@@ -56,7 +56,7 @@ STOPS = [
     # résumé entries 1..5
     dict(frame=50,  az=-16, el=4,   dist=3.6, roll=2,  sx=0.34, sy=0.52, target=(0, 0)),
     dict(frame=100, az=38,  el=10,  dist=3.6, roll=-5, sx=0.35, sy=0.52, target=(0, 0)),
-    dict(frame=150, az=-8,  el=38,  dist=3.8, roll=0,  sx=0.35, sy=0.50, target=(0, 0)),
+    dict(frame=150, az=-8,  el=25,  dist=3.8, roll=0,  sx=0.35, sy=0.50, target=(0, 0)),
     dict(frame=200, az=-38, el=-12, dist=3.6, roll=5,  sx=0.35, sy=0.52, target=(0, 0)),
     dict(frame=250, az=12,  el=5,   dist=3.8, roll=0,  sx=0.35, sy=0.52, target=(0, 0)),
     # works: entrance (gallery slides up) then the phone pans out to the left

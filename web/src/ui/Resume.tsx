@@ -11,7 +11,7 @@ interface ResumeEntry {
 }
 
 const RESUME: { title: string; entries: ResumeEntry[] } = {
-  title: 'Résumé',
+  title: 'Resume',
   entries: [
     {
       period: 'Feb 2016 – Feb 2020',
@@ -20,7 +20,7 @@ const RESUME: { title: string; entries: ResumeEntry[] } = {
       points: [
         'Thesis: Tournamenteer, an Android app that digitised the university’s soccer tournaments',
         'Fixture generation, live results and league tables',
-        'Firebase sync with offline SQLite; used for the HoD’s Cup',
+        'Firebase sync with offline SQLite',
       ],
     },
     {

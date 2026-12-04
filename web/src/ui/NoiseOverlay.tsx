@@ -7,7 +7,7 @@ import { useStore } from '../store'
 // frameloop="demand" throttled to ~0.8 fps, so it costs almost nothing.
 // opacityLight: the multiply grain shows much more on the light theme, so it's toned down there
 const CONFIG = { zIndex: 100, opacity: 0.5, opacityLight: 0.22, alpha: 1 }
-const SHADER_VERSION = 'noise-v1'
+const SHADER_VERSION = 'noise-v2'
 const num = (v: number) => v.toFixed(3)
 
 const vertexShader = /* glsl */ `
@@ -23,8 +23,13 @@ const fragmentShader = /* glsl */ `
   uniform vec2 uResolution;
   varying vec2 vUv;
 
+  // Sine-free hash (Dave Hoskins, "Hash without Sine"). The classic fract(sin(dot(p, ...)) * 43758.5)
+  // breaks on many Android GPUs: sin() of large arguments loses precision there, so the grain collapsed to
+  // a flat tint beyond a straight diagonal line. This one only uses fract and small multiplies.
   float hash(vec2 p) {
-    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
   }
 
   float noise(vec2 p) {

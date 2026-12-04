@@ -24,10 +24,7 @@ export default tseslint.config(
       // Imperative Three.js in the scene (traverse / glb objects / DOM refs) uses `any` on purpose; not an error
       '@typescript-eslint/no-explicit-any': 'off',
       // Unused variables are warnings; names starting with _ are ignored
-      '@typescript-eslint/no-unused-vars': [
-        'warn',
-        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
-      ],
+      '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
     },
-  }
+  },
 )

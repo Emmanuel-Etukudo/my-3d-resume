@@ -376,7 +376,9 @@ canvas {
   color: inherit;
   text-decoration: none;
   border-bottom: 1px solid rgba(var(--ink-rgb), 0.45);
-  transition: color 0.2s ease, border-color 0.2s ease;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .about-link:hover {
@@ -436,7 +438,10 @@ canvas {
   border-radius: 999px;
   cursor: pointer;
   backdrop-filter: blur(10px);
-  transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .theme-toggle svg {
@@ -708,7 +713,10 @@ canvas {
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 16px 18px;
-  transition: border-color 0.2s, transform 0.2s, background 0.2s;
+  transition:
+    border-color 0.2s,
+    transform 0.2s,
+    background 0.2s;
   cursor: default;
 }
 .work:hover {
@@ -905,7 +913,11 @@ canvas {
   inset: 0;
   display: grid;
   place-items: center;
-  background: radial-gradient(120% 120% at 30% 25%, rgba(var(--ink-rgb), 0.5), rgba(var(--surface-rgb), 0.98));
+  background: radial-gradient(
+    120% 120% at 30% 25%,
+    rgba(var(--ink-rgb), 0.5),
+    rgba(var(--surface-rgb), 0.98)
+  );
 }
 .wk-card-cover-no {
   font-family: var(--font-display);
@@ -947,7 +959,6 @@ canvas {
 .wk-card-body {
   flex: none;
 }
-
 
 /* Gallery corner title / progress dots / hint */
 .wk-gallery-title {
@@ -1236,7 +1247,10 @@ a.wk-line-btn {
   color: var(--ink);
   font-size: 15px;
   cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
 }
 .wk-detail-close:hover {
   background: rgba(var(--bg-rgb), 0.8);
@@ -1260,7 +1274,11 @@ a.wk-line-btn {
   display: grid;
   place-items: center;
   padding: 6vh 8vw;
-  background: radial-gradient(120% 120% at 30% 20%, rgba(var(--ink-rgb), 0.5), rgba(var(--surface-rgb), 0.98));
+  background: radial-gradient(
+    120% 120% at 30% 20%,
+    rgba(var(--ink-rgb), 0.5),
+    rgba(var(--surface-rgb), 0.98)
+  );
 }
 .wk-detail-ph-text {
   font-family: var(--font-display);
@@ -1414,7 +1432,9 @@ a.wk-line-btn {
   color: var(--accent);
   text-decoration: none;
   white-space: nowrap;
-  transition: background 0.2s ease, gap 0.2s ease;
+  transition:
+    background 0.2s ease,
+    gap 0.2s ease;
 }
 .wk-detail-link:hover {
   background: rgba(var(--accent-rgb), 0.1);
@@ -1520,7 +1540,9 @@ a.wk-line-btn {
     padding: 20px 22px;
   }
   .resume-title {
-    text-shadow: 0 0 1px rgba(0, 0, 0, 0.9), 0 1px 2px rgba(0, 0, 0, 0.6);
+    text-shadow:
+      0 0 1px rgba(0, 0, 0, 0.9),
+      0 1px 2px rgba(0, 0, 0, 0.6);
   }
 
   /* On mobile the text is full-width, so the frosted right rail is pointless (it would just blur half the background): hidden */

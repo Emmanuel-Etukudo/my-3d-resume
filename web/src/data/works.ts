@@ -95,11 +95,23 @@ export const WORKS: WorksData = {
         { heading: 'Mobile', items: ['React Native', 'Expo', 'Flutter', 'Riverpod', 'Recoil'] },
         {
           heading: 'Native & integrations',
-          items: ['Android WebView bridges', 'AppsFlyer', 'Customer.io', 'Firebase', 'Sumsub KYC', 'Paystack'],
+          items: [
+            'Android WebView bridges',
+            'AppsFlyer',
+            'Customer.io',
+            'Firebase',
+            'Sumsub KYC',
+            'Paystack',
+          ],
         },
         {
           heading: 'Release & delivery',
-          items: ['EAS Build & Update (OTA)', 'App Store & Play submissions', 'APK distribution', 'Multi-market configs'],
+          items: [
+            'EAS Build & Update (OTA)',
+            'App Store & Play submissions',
+            'APK distribution',
+            'Multi-market configs',
+          ],
         },
         { heading: 'Real-time', items: ['WebSockets (Soketi)', 'REST APIs'] },
       ],

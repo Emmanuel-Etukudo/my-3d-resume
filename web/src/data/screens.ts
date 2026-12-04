@@ -20,5 +20,7 @@ export const ENTRY_SCREENS: readonly string[] = [
 export const WORKS_SCREEN = HERO_SCREEN
 
 if (import.meta.env.DEV && ENTRY_SCREENS.length !== FOCUS_POINTS.length) {
-  console.warn(`[screens] ENTRY_SCREENS has ${ENTRY_SCREENS.length} items but FOCUS_POINTS has ${FOCUS_POINTS.length}`)
+  console.warn(
+    `[screens] ENTRY_SCREENS has ${ENTRY_SCREENS.length} items but FOCUS_POINTS has ${FOCUS_POINTS.length}`,
+  )
 }

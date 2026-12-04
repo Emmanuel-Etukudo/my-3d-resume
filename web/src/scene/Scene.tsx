@@ -11,7 +11,9 @@ import { useStore } from '../store'
 useGLTF.preload(`${import.meta.env.BASE_URL}models/me.glb`)
 
 // Phone-screen images in camera-stop order: hero, one per résumé entry, works.
-const SCREEN_URLS = [HERO_SCREEN, ...ENTRY_SCREENS, WORKS_SCREEN].map((u) => `${import.meta.env.BASE_URL}${u}`)
+const SCREEN_URLS = [HERO_SCREEN, ...ENTRY_SCREENS, WORKS_SCREEN].map(
+  (u) => `${import.meta.env.BASE_URL}${u}`,
+)
 // Only the hero screenshot gates the loading screen; the rest load in the background after first paint
 useTexture.preload(SCREEN_URLS[0])
 
@@ -70,7 +72,7 @@ function GradientBackground() {
       uBottom: { value: new THREE.Color() },
       uSteep: { value: 1 },
     }),
-    []
+    [],
   )
   uniforms.uTop.value.set(top)
   uniforms.uBottom.value.set(bottom)
@@ -83,14 +85,17 @@ function GradientBackground() {
         side={THREE.BackSide}
         depthWrite={false}
         uniforms={uniforms}
-        vertexShader={/* glsl */ `
+        vertexShader={
+          /* glsl */ `
           varying vec3 vDir;
           void main() {
             vDir = normalize(position);
             gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
           }
-        `}
-        fragmentShader={/* glsl */ `
+        `
+        }
+        fragmentShader={
+          /* glsl */ `
           uniform vec3 uTop;
           uniform vec3 uBottom;
           uniform float uSteep;
@@ -100,7 +105,8 @@ function GradientBackground() {
             float t = clamp(vDir.y * uSteep * 0.5 + 0.5, 0.0, 1.0);
             gl_FragColor = vec4(mix(uBottom, uTop, t), 1.0);
           }
-        `}
+        `
+        }
       />
     </mesh>
   )
@@ -368,8 +374,7 @@ function Man2({
   // Detected as a coarse pointer or a narrow viewport (≤640px, the same breakpoint as the mobile styles).
   const isMobile = useRef(
     typeof window !== 'undefined' &&
-      (window.matchMedia?.('(pointer: coarse)').matches === true ||
-        window.innerWidth <= 640)
+      (window.matchMedia?.('(pointer: coarse)').matches === true || window.innerWidth <= 640),
   )
 
   // Résumé anchor DOM elements (decide which segment is playing)
@@ -549,10 +554,7 @@ function Man2({
       paraEuler.current.set(-smouse.current.y * ax, -smouse.current.x * ax, 0)
       paraQuat.current.setFromEuler(paraEuler.current)
       // Rotate the camera position around the focus + rotate its orientation with it → the focus stays still, only the surroundings shift
-      tmpVec.current
-        .copy(camPos.current)
-        .sub(focusRef.current)
-        .applyQuaternion(paraQuat.current)
+      tmpVec.current.copy(camPos.current).sub(focusRef.current).applyQuaternion(paraQuat.current)
       // On mobile, pull back along focus→camera: the focus keeps its screen position, the subject gets smaller with more space around it
       if (isMobile.current) tmpVec.current.multiplyScalar(cam.mobilePullback)
       tmpVec.current.add(focusRef.current)
@@ -608,11 +610,7 @@ function Man2({
   })
 
   return (
-    <group
-      position={[posX, posY, posZ]}
-      rotation={[0, (rotationY * Math.PI) / 180, 0]}
-      scale={scale}
-    >
+    <group position={[posX, posY, posZ]} rotation={[0, (rotationY * Math.PI) / 180, 0]} scale={scale}>
       <primitive object={model} />
     </group>
   )
@@ -661,7 +659,8 @@ function Post2({
     if (dofBokehRef && dofBokehRef.current >= 0) {
       // glb has per-anchor depth-of-field params (intro3d export): use them directly (bokeh=0 turns depth of field off at that anchor).
       e.bokehScale = dofBokehRef.current
-      if (e.cocMaterial) e.cocMaterial.focusRange = Math.max(1e-4, dofRangeRef ? dofRangeRef.current : post.focusRange)
+      if (e.cocMaterial)
+        e.cocMaterial.focusRange = Math.max(1e-4, dofRangeRef ? dofRangeRef.current : post.focusRange)
     } else {
       // glb without per-anchor params: use the global frame-blend values.
       e.bokehScale = THREE.MathUtils.lerp(post.focusBokeh, post.startBokeh, w)
@@ -671,15 +670,17 @@ function Post2({
 
   return (
     <EffectComposer multisampling={0} stencilBuffer={false} depthBuffer>
-      {(post.dof ? (
-        <DepthOfField
-          ref={dofRef}
-          target={[0, 1.3, 0]}
-          worldFocusRange={post.focusRange}
-          bokehScale={post.focusBokeh}
-          height={480}
-        />
-      ) : null) as any}
+      {
+        (post.dof ? (
+          <DepthOfField
+            ref={dofRef}
+            target={[0, 1.3, 0]}
+            worldFocusRange={post.focusRange}
+            bokehScale={post.focusBokeh}
+            height={480}
+          />
+        ) : null) as any
+      }
       <Bloom
         mipmapBlur
         intensity={post.bloomIntensity}

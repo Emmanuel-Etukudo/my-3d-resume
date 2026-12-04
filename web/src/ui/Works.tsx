@@ -12,7 +12,15 @@ const EASE = [0.22, 1, 0.36, 1]
 
 // One row of the minimal list: work name on the left, data (meta / tags) on the right, hairline divider.
 // The row opens the detail page (slug), opens an external link (link without slug), or is inert ("soon").
-function WorkLine({ item, data, onOpen }: { item: WorkListItem; data: WorksData; onOpen: (item: WorkListItem) => void }) {
+function WorkLine({
+  item,
+  data,
+  onOpen,
+}: {
+  item: WorkListItem
+  data: WorksData
+  onOpen: (item: WorkListItem) => void
+}) {
   const hasMeta = item.meta || (item.tags && item.tags.length) || item.soon
   const content = (
     <>
@@ -127,15 +135,7 @@ function SectionWorks({
 
 // Full-screen immersive detail: renders the work's md (banner + title + markdown body + external link);
 // without an md, falls back to a placeholder banner + meta/tags summary
-function WorkDetail({
-  item,
-  data,
-  onClose,
-}: {
-  item: WorkListItem
-  data: WorksData
-  onClose: () => void
-}) {
+function WorkDetail({ item, data, onClose }: { item: WorkListItem; data: WorksData; onClose: () => void }) {
   const [bannerError, setBannerError] = useState(false)
   const doc = getWorkDoc(item.slug)
   const title = (doc && doc.title) || item.name
@@ -203,12 +203,7 @@ function WorkDetail({
           )}
 
           {link && (
-            <a
-              className="wk-detail-link"
-              href={link}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            <a className="wk-detail-link" href={link} target="_blank" rel="noopener noreferrer">
               {data.visitLabel} <span aria-hidden="true">↗</span>
             </a>
           )}
@@ -275,11 +270,7 @@ export default function Works({ innerRef }: { innerRef: Ref<HTMLElement> }) {
 
   return (
     <section className="works" lang="en" ref={innerRef}>
-      <div
-        className="wk-gallery"
-        ref={galleryRef}
-        style={{ height: `calc(100vh + ${scrollRange}px)` }}
-      >
+      <div className="wk-gallery" ref={galleryRef} style={{ height: `calc(100vh + ${scrollRange}px)` }}>
         <div className="wk-gallery-sticky">
           <span className="wk-gallery-title">{data.title}</span>
 

@@ -54,12 +54,7 @@ function Hero({ cueOpacity }: { cueOpacity: MotionValue<number> }) {
   const titleSpacing = useTransform(scrollYProgress, [0, 1], ['0.01em', '0.42em'])
   return (
     <section className="hero">
-      <motion.div
-        className="about"
-        lang="en"
-        ref={aboutRef}
-        style={{ filter: blur, opacity }}
-      >
+      <motion.div className="about" lang="en" ref={aboutRef} style={{ filter: blur, opacity }}>
         {/* Entrance animation lives on the inner element so its fill doesn't lock opacity and override the outer scroll opacity */}
         <div className="about-intro">
           <motion.h1 className="about-title" style={{ y: titleY, letterSpacing: titleSpacing }}>
@@ -102,13 +97,28 @@ function ThemeToggle() {
     <button className="theme-toggle" onClick={() => setTheme(next)} aria-label={`Switch to ${next} mode`}>
       {theme === 'dark' ? (
         // sun: offer light mode
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          aria-hidden="true"
+        >
           <circle cx="12" cy="12" r="4" />
           <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
         </svg>
       ) : (
         // moon: offer dark mode
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
           <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
         </svg>
       )}
@@ -157,7 +167,12 @@ export default function App() {
                 shadows={{ type: THREE.PCFShadowMap }}
                 dpr={[1, 1.5]}
                 camera={{ position: [0, 5, 19], fov: 39, near: 0.1, far: 500 }}
-                gl={{ antialias: false, stencil: false, depth: true, toneMapping: THREE.ACESFilmicToneMapping }}
+                gl={{
+                  antialias: false,
+                  stencil: false,
+                  depth: true,
+                  toneMapping: THREE.ACESFilmicToneMapping,
+                }}
               >
                 <color attach="background" args={[theme === 'light' ? '#ecf0f7' : '#0a0e16']} />
                 <Suspense fallback={null}>
@@ -191,7 +206,6 @@ export default function App() {
         style={{ opacity: heroGradientOpacity }}
         aria-hidden="true"
       /> */}
-
 
       {/* Hero decoration: hairline inner frame + four corner marks + corner metadata (fades out on scroll) */}
       <motion.div className="hero-chrome" style={{ opacity: heroChromeOpacity }} aria-hidden="true">

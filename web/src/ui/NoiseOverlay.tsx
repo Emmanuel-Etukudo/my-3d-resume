@@ -83,10 +83,7 @@ function NoisePlane() {
     return () => clearInterval(interval)
   }, [])
 
-  const uniforms = useMemo(
-    () => ({ uTime: { value: 0 }, uResolution: { value: resolution } }),
-    [resolution]
-  )
+  const uniforms = useMemo(() => ({ uTime: { value: 0 }, uResolution: { value: resolution } }), [resolution])
 
   return (
     <mesh frustumCulled={false}>
@@ -127,7 +124,12 @@ export default function NoiseOverlay() {
       }}
     >
       <Canvas
-        style={{ width: '100%', height: '100%', opacity: theme === 'light' ? CONFIG.opacityLight : CONFIG.opacity, pointerEvents: 'none' }}
+        style={{
+          width: '100%',
+          height: '100%',
+          opacity: theme === 'light' ? CONFIG.opacityLight : CONFIG.opacity,
+          pointerEvents: 'none',
+        }}
         frameloop="demand"
         camera={{ position: [0, 0, 1] }}
         gl={{ alpha: true, antialias: false, powerPreference: 'high-performance' }}

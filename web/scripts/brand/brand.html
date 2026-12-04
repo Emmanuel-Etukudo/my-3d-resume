@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Social card + favicon</title>
+<style>
+  /* Rendered by render.sh: ?v=og → 1200×630 Open Graph image, ?v=icon → 512×512 favicon master
+     (the amber "E" disc from the lock screen). */
+  @font-face { font-family: 'Inter Variable'; font-weight: 100 900;
+    src: url('../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Space Grotesk Variable'; font-weight: 300 700;
+    src: url('../../node_modules/@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2') format('woff2'); }
+  :root { --ink: #f4f1ea; --muted: rgba(244, 241, 234, 0.62); --accent: #ffb547; --top: #1c2541; --bottom: #0d1321; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: transparent; font-family: 'Inter Variable', sans-serif; color: var(--ink); }
+  .v { display: none; }
+  .v.on { display: block; }
+
+  /* ---- Open Graph card ---- */
+  #og { position: relative; width: 1200px; height: 630px; overflow: hidden;
+    background: linear-gradient(170deg, var(--top) 0%, var(--bottom) 75%); }
+  #og .frame { position: absolute; inset: 24px; border: 1px solid rgba(244, 241, 234, 0.1); }
+  #og .copy { position: absolute; left: 88px; top: 0; bottom: 0; width: 640px;
+    display: flex; flex-direction: column; justify-content: center; }
+  #og .kicker { font-size: 18px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--accent); margin-bottom: 26px; }
+  #og h1 { font-family: 'Space Grotesk Variable', sans-serif; font-size: 76px; font-weight: 600;
+    line-height: 1.02; letter-spacing: -0.01em; }
+  #og h1 span { color: var(--muted); font-weight: 500; }
+  #og .line { margin-top: 28px; font-size: 26px; line-height: 1.45; color: var(--muted); max-width: 600px; }
+  #og .stack { margin-top: 34px; font-size: 16px; letter-spacing: 0.26em; text-transform: uppercase; color: rgba(244, 241, 234, 0.5); }
+  #og .url { position: absolute; left: 88px; bottom: 58px; font-size: 20px; letter-spacing: 0.08em; color: var(--ink); }
+  #og .phone { position: absolute; right: 124px; top: 62px; width: 250px; height: 504px;
+    border: 11px solid #24272d; border-radius: 42px; overflow: hidden; background: var(--bottom);
+    transform: rotate(6deg); box-shadow: 0 30px 70px rgba(0, 0, 0, 0.5); }
+  #og .phone img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+
+  /* ---- Favicon master ---- */
+  #icon { width: 512px; height: 512px; display: grid; place-items: center; }
+  #icon .disc { width: 512px; height: 512px; border-radius: 50%; background: var(--accent); color: var(--bottom);
+    display: grid; place-items: center; font-family: 'Space Grotesk Variable', sans-serif;
+    font-size: 330px; font-weight: 700; line-height: 1; padding-bottom: 14px; }
+</style>
+</head>
+<body>
+  <div class="v" id="og">
+    <div class="frame"></div>
+    <div class="copy">
+      <div class="kicker">Mobile Engineer</div>
+      <h1>Emmanuel Etukudo <span>(Etukz)</span></h1>
+      <p class="line">Shipping regulated fintech and real-money gaming apps across multiple markets, from first build to store approval.</p>
+      <div class="stack">React Native · Flutter · Kotlin</div>
+    </div>
+    <div class="url">etukz.dev</div>
+    <div class="phone"><img src="../../public/images/screens/hero.webp" alt="" /></div>
+  </div>
+  <div class="v" id="icon"><div class="disc">E</div></div>
+  <script>
+    document.getElementById(new URLSearchParams(location.search).get('v') || 'og').classList.add('on')
+  </script>
+</body>
+</html>

@@ -108,13 +108,17 @@ canvas {
 
 /* ---------- Hero ---------- */
 .hero {
+  /* svh = height with the browser's address bar showing. With plain vh (bar hidden) the hero's bottom fell
+     below the visible screen on Android Chrome, pushing the scroll cue onto the fixed "React Native · …" line. */
   min-height: 100vh;
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   align-items: center;
   /* nudge the title and body down a little */
   padding-bottom: 6vh;
+  padding-bottom: 6svh;
 }
 
 /* Hero bottom gradient (faded out by framer on scroll) */
@@ -283,6 +287,10 @@ canvas {
   .hm-right,
   .hm-tr {
     display: none;
+  }
+  /* keep the scroll cue (label + 44px track) clear of the bottom-left stack line (which sits at --m + 16px) */
+  .hero {
+    padding-bottom: calc(clamp(16px, 2.4vh, 30px) + 64px); /* same margin as --m on .hero-chrome */
   }
   .about-intro {
     padding: 22px 18px 24px;

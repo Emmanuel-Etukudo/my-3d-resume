@@ -632,18 +632,11 @@ function Post2({
   dofRangeRef: MutableRefObject<number>
 }) {
   const theme = useStore((s) => s.theme)
-  // Depth of field is off on touch devices: on some Android GPUs low-precision depth makes the
-  // in-focus/blurred boundary show as a hard diagonal line with speckles across the phone. On a phone the
-  // background is a flat gradient and the phone stays in focus anyway, so the effect added little there.
-  const touch = useMemo(
-    () => typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches === true,
-    []
-  )
   const post = {
     bloomIntensity: 0.6,
     bloomThreshold: 0.82, // light mode uses bloomThresholdLight so the bright background doesn't glow
     bloomThresholdLight: 0.95,
-    dof: !touch,
+    dof: true,
     startBokeh: 7.4,
     startRange: 2.0,
     // Résumé stops keep the same wide focus as the hero: the phone is angled and seen from further

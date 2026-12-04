@@ -11,6 +11,9 @@
   --line: rgba(var(--ink-rgb), 0.14);
   --accent: rgb(var(--accent-rgb));
   --surface: rgb(var(--surface-rgb));
+  /* Stage gradient for the no-WebGL fallback; mirrors GradientBackground's palette in Scene.tsx */
+  --stage-top: #1c2541;
+  --stage-bottom: #0d1321;
   color-scheme: dark;
   --font-body: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: 'Space Grotesk Variable', 'Inter Variable', system-ui, sans-serif;
@@ -22,6 +25,8 @@
   --bg-rgb: 236, 240, 247;
   --surface-rgb: 247, 248, 251;
   --accent-rgb: 178, 101, 0;
+  --stage-top: #c5cfe2;
+  --stage-bottom: #e2e7f0;
   color-scheme: light;
 }
 
@@ -62,6 +67,41 @@ canvas {
   inset: 0;
   z-index: 0;
   pointer-events: none; /* let events through so scrolling and parallax don't interfere */
+}
+
+/* Static stage (no WebGL): the 3D scene's gradient + a still phone with the lock screen */
+.static-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--stage-top), var(--stage-bottom));
+}
+.static-phone {
+  position: absolute;
+  top: 50%;
+  right: 14vw;
+  width: min(300px, 24vw);
+  aspect-ratio: 1 / 1.96;
+  transform: translateY(-50%) rotate(-6deg);
+  border: 10px solid #24272d; /* phone case: same in both themes, like the 3D model */
+  border-radius: 36px;
+  overflow: hidden;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
+}
+.static-phone img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (max-width: 640px) {
+  .static-phone {
+    top: 12vh;
+    right: -18vw;
+    width: 58vw;
+    transform: rotate(-6deg);
+  }
 }
 
 .scene-bg canvas {

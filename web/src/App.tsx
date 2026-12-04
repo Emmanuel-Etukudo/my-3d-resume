@@ -1,4 +1,4 @@
-import { Suspense, useRef } from 'react'
+import { Suspense, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { motion, useScroll, useTransform, type MotionValue } from 'framer-motion'
 import * as THREE from 'three'
@@ -7,6 +7,9 @@ import NoiseOverlay from './ui/NoiseOverlay'
 import Resume from './ui/Resume'
 import Works from './ui/Works'
 import LoadingScreen from './ui/LoadingScreen'
+import GLBoundary from './ui/GLBoundary'
+import StaticStage from './ui/StaticStage'
+import { hasWebGL } from './webgl'
 import { useStore } from './store'
 
 function Backdrop() {
@@ -116,6 +119,8 @@ function ThemeToggle() {
 
 export default function App() {
   const theme = useStore((s) => s.theme)
+  // 3D only where WebGL works; otherwise (or if the canvas fails at runtime) a static stage, no loading screen
+  const [gl3d, setGl3d] = useState(hasWebGL)
   const { scrollY } = useScroll()
   // Works overlay: progress from the works section's top entering at the viewport bottom to mid-viewport; drives the 3D darken + blur
   const worksRef = useRef(null)
@@ -140,24 +145,32 @@ export default function App() {
 
   return (
     <>
-      {/* Loading mask: covers the screen until the model has fully loaded, then fades out */}
-      <LoadingScreen />
+      {gl3d ? (
+        <>
+          {/* Loading mask: covers the screen until the model has fully loaded, then fades out */}
+          <LoadingScreen />
 
-      {/* Fixed 3D background */}
-      <div className="scene-bg">
-        <Canvas
-          shadows={{ type: THREE.PCFShadowMap }}
-          dpr={[1, 1.5]}
-          camera={{ position: [0, 5, 19], fov: 39, near: 0.1, far: 500 }}
-          gl={{ antialias: false, stencil: false, depth: true, toneMapping: THREE.ACESFilmicToneMapping }}
-        >
-          <color attach="background" args={[theme === 'light' ? '#ecf0f7' : '#0a0e16']} />
-          <Suspense fallback={null}>
-            <Backdrop />
-            <Scene />
-          </Suspense>
-        </Canvas>
-      </div>
+          {/* Fixed 3D background */}
+          <div className="scene-bg">
+            <GLBoundary onError={() => setGl3d(false)}>
+              <Canvas
+                shadows={{ type: THREE.PCFShadowMap }}
+                dpr={[1, 1.5]}
+                camera={{ position: [0, 5, 19], fov: 39, near: 0.1, far: 500 }}
+                gl={{ antialias: false, stencil: false, depth: true, toneMapping: THREE.ACESFilmicToneMapping }}
+              >
+                <color attach="background" args={[theme === 'light' ? '#ecf0f7' : '#0a0e16']} />
+                <Suspense fallback={null}>
+                  <Backdrop />
+                  <Scene />
+                </Suspense>
+              </Canvas>
+            </GLBoundary>
+          </div>
+        </>
+      ) : (
+        <StaticStage />
+      )}
 
       {/* Scroll darken overlay */}
       <motion.div className="scrim" style={{ opacity: scrimOpacity }} aria-hidden="true" />
@@ -198,8 +211,12 @@ export default function App() {
 
       <ThemeToggle />
 
-      {/* Full-screen film-grain overlay (multiply blend) */}
-      <NoiseOverlay />
+      {/* Full-screen film-grain overlay (multiply blend); its own WebGL canvas, so it's skipped without WebGL */}
+      {gl3d && (
+        <GLBoundary>
+          <NoiseOverlay />
+        </GLBoundary>
+      )}
 
       {/* Scrollable content */}
       <main className="content">

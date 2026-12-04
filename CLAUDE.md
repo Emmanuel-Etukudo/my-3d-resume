@@ -20,6 +20,8 @@ npm run build      # type-check + bundle to dist/
 npm run preview    # preview the build output
 npm run typecheck  # type-check only (tsc -b)
 npm run lint       # ESLint (lightweight; `any` in the scene is allowed)
+npm run format     # Prettier (config in .prettierrc: single quotes, no semicolons, 110 cols)
+npm run format:check
 
 # regenerate the 3D model (repo root)
 /Applications/Blender.app/Contents/MacOS/Blender --background --python blender/build_me.py [-- --preview DIR]
@@ -27,7 +29,7 @@ npm run lint       # ESLint (lightweight; `any` in the scene is allowed)
 bash scripts/lockscreen/render.sh
 ```
 
-No tests. After editing, run `npm run typecheck` and `npm run lint`, and verify visually in the browser via `npm run dev`.
+No tests. After editing, run `npm run format`, `npm run typecheck` and `npm run lint`, and verify visually in the browser via `npm run dev`.
 
 ## Architecture
 

@@ -1,0 +1,7 @@
+# Build output and static assets
+dist
+public
+package-lock.json
+# Rendering templates for the generated images (lock screen, covers, social card): left as written so
+# whitespace changes can't alter the output
+scripts/**/*.html

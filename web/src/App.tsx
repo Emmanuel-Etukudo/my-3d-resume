@@ -89,41 +89,57 @@ function Hero({ cueOpacity }: { cueOpacity: MotionValue<number> }) {
   )
 }
 
+const SUN = (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    aria-hidden="true"
+  >
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+  </svg>
+)
+const MOON = (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+  </svg>
+)
+
+// Night / Day switch: a hairline segmented control in the hero frame's style (square corners, small
+// letter-spaced capitals). Stays fixed after the frame fades out, so the theme can be changed anywhere.
 function ThemeToggle() {
   const theme = useStore((s) => s.theme)
   const setTheme = useStore((s) => s.setTheme)
-  const next = theme === 'dark' ? 'light' : 'dark'
+  const options = [
+    { value: 'dark', label: 'Night', icon: MOON },
+    { value: 'light', label: 'Day', icon: SUN },
+  ] as const
   return (
-    <button className="theme-toggle" onClick={() => setTheme(next)} aria-label={`Switch to ${next} mode`}>
-      {theme === 'dark' ? (
-        // sun: offer light mode
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          aria-hidden="true"
+    <div className="theme-toggle" role="group" aria-label="Colour theme">
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          className={theme === o.value ? 'is-on' : undefined}
+          aria-pressed={theme === o.value}
+          onClick={() => setTheme(o.value)}
         >
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-        </svg>
-      ) : (
-        // moon: offer dark mode
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
-        </svg>
-      )}
-      {next === 'light' ? 'Light' : 'Dark'}
-    </button>
+          {o.icon}
+          {o.label}
+        </button>
+      ))}
+    </div>
   )
 }
 

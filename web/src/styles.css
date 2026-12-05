@@ -305,8 +305,9 @@ canvas {
   left: calc(var(--m) + 20px);
 }
 .hm-tr {
-  top: calc(var(--m) + 16px);
-  right: calc(var(--m) + 120px);
+  /* below the Night / Day switch, right edges aligned */
+  top: calc(var(--m) + 52px);
+  right: calc(var(--m) + 28px);
   text-align: right;
 }
 .hm-bl {
@@ -420,39 +421,64 @@ canvas {
 
 /* ---------- Theme toggle (top right) ---------- */
 .theme-toggle {
+  /* Same inset as the hero frame (--m in .hero-chrome), sitting just inside its top-right corner */
+  --m: clamp(16px, 2.4vh, 30px);
   position: fixed;
-  top: 16px;
-  right: 18px;
+  top: calc(var(--m) + 12px);
+  right: calc(var(--m) + 28px);
   z-index: 110;
   display: flex;
+  border: 1px solid rgba(var(--ink-rgb), 0.18);
+  background: rgba(var(--bg-rgb), 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.theme-toggle button {
+  display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 14px;
+  gap: 6px;
+  padding: 6px 10px;
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 500;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-  background: rgba(var(--bg-rgb), 0.78);
-  border: 1px solid var(--line);
-  border-radius: 999px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(var(--ink-rgb), 0.46);
+  background: none;
+  border: 0;
   cursor: pointer;
-  backdrop-filter: blur(10px);
   transition:
     color 0.2s ease,
-    background 0.2s ease,
-    border-color 0.2s ease;
+    background 0.2s ease;
+}
+
+.theme-toggle button + button {
+  border-left: 1px solid rgba(var(--ink-rgb), 0.18);
+}
+
+.theme-toggle button:hover {
+  color: rgba(var(--ink-rgb), 0.85);
+}
+
+.theme-toggle button.is-on {
+  color: rgba(var(--ink-rgb), 0.9);
+  background: rgba(var(--ink-rgb), 0.08);
+  cursor: default;
+}
+
+.theme-toggle button:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
 }
 
 .theme-toggle svg {
-  width: 14px;
-  height: 14px;
+  width: 11px;
+  height: 11px;
 }
 
-.theme-toggle:hover {
-  color: var(--ink);
-  background: rgba(var(--bg-rgb), 0.92);
-  border-color: rgba(var(--ink-rgb), 0.3);
+.theme-toggle button.is-on svg {
+  color: var(--accent);
 }
 
 /* ---------- Résumé timeline ---------- */

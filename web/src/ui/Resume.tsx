@@ -18,7 +18,7 @@ const RESUME: { title: string; entries: ResumeEntry[] } = {
       place: 'Whallex',
       role: 'Mobile Engineer · React Native (Expo)',
       points: [
-        'Sole mobile engineer on a white-label P2P crypto exchange',
+        'Mobile engineer on a white-label P2P crypto exchange',
         'Escrow trades, real-time chat over WebSockets, and Sumsub identity verification',
         'Disputes flow and wallet: deposits, withdrawals and transfers',
       ],
@@ -40,7 +40,7 @@ const RESUME: { title: string; entries: ResumeEntry[] } = {
       points: [
         'Built Alma, an alumni community app for iOS and Android, with clean architecture',
         'Paystack subscriptions with tiered plans',
-        'Team of four: PM, backend, design and mobile',
+        '',
       ],
     },
     {

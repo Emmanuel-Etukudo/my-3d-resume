@@ -61,7 +61,7 @@ export const WORKS: WorksData = {
       title: 'Case studies',
       tagline: 'How I ship',
       items: [
-        { name: 'Getting a real-money gaming app through App Store review', soon: true },
+        { name: 'Getting a real-money gaming app through App Store review', slug: 'app-store-review' },
         { name: 'Bridging AppsFlyer attribution into an Android WebView', soon: true },
         { name: 'One codebase, five African markets: build setups that don’t break', soon: true },
         { name: 'Shipping to Transsion phones outside Google Play', soon: true },

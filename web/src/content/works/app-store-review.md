@@ -39,14 +39,16 @@ To satisfy 5.3.4, the app has to work only where it's licensed. Apple doesn't ta
 
 This one surprised me. Apple flagged use of the TrueDepth camera API, which we don't call anywhere in our own code.
 
-The cause was the **Smile ID SDK**, which we use for identity verification. Its selfie step uses face tracking as a liveness check, to confirm a real person is in front of the camera. Apple detected the TrueDepth API inside the SDK, and the reviewer wanted to know what face data the app reads, where it goes and why.
+The cause was the **Smile ID SDK**, which we use for identity verification. Its selfie step uses face tracking as a liveness check, to confirm a real person is in front of the camera. On the SDK version we shipped at the time (11.2.1), Apple detected the TrueDepth API inside the SDK, and the reviewer wanted to know what face data the app reads, where it goes and why.
 
 **Fix:** I answered with two things:
 
 - The sections of our **privacy policy** that explain how we handle face data
-- Smile ID's own **App Store submission guide**, which documents how the SDK uses the TrueDepth API and what it does with that data
+- Smile ID's own **App Store submission guide**, which at the time documented how the SDK uses the TrueDepth API and what it does with that data
 
 Pointing Apple to the SDK vendor's documentation, instead of trying to explain someone else's code myself, made the answer clear and easy to check.
+
+Smile ID's guide now says the iOS sources of its newer React Native (Expo) SDK (12.1.1) reference no ARKit, so if you're on a recent version you may never see this flag.
 
 **Lesson:** you're responsible for everything your SDKs do, not just your own code. If an SDK touches a sensitive API, declare it in your review notes before Apple asks.
 

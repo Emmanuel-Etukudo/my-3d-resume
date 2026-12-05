@@ -1,12 +1,12 @@
 ---
 title: Alma
 year: 2024
-role: Mobile App Developer · Msameson
+role: Mobile App Developer · Msameson (now BLYKN)
 tags: [Flutter, Riverpod, Clean architecture, Paystack]
 link: https://apps.apple.com/us/app/alma-app/id6749378244
 ---
 
-Alma is an alumni community app that helps graduates reconnect with each other and their school. Built at Msameson in a team of four: project manager, backend, design and mobile.
+Alma is an alumni community app that helps graduates reconnect with each other and their school, built at Msameson (now BLYKN).
 
 ## What I built
 

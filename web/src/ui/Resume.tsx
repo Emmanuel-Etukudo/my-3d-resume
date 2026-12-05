@@ -35,12 +35,11 @@ const RESUME: { title: string; entries: ResumeEntry[] } = {
     },
     {
       period: 'Jul 2024 – Oct 2024',
-      place: 'Msameson',
+      place: 'Msameson (now BLYKN)',
       role: 'Mobile App Developer · Flutter',
       points: [
         'Built Alma, an alumni community app for iOS and Android, with clean architecture',
         'Paystack subscriptions with tiered plans',
-        '',
       ],
     },
     {

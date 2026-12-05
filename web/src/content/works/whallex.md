@@ -6,7 +6,7 @@ tags: [React Native, Expo, WebSockets, Sumsub]
 link: https://sales.whallex.com/p2p/
 ---
 
-Whallex P2P is a white-label peer-to-peer crypto exchange that businesses license to launch their own branded exchanges. I’m the sole mobile engineer in a six-person team.
+Whallex P2P is a white-label peer-to-peer crypto exchange that businesses license to launch their own branded exchanges.
 
 ## What I built
 

@@ -1429,6 +1429,25 @@ a.wk-line-btn {
   background: rgba(var(--ink-rgb), 0.06);
 }
 
+/* Code blocks: a scrollable panel; the inline-code chip style is reset inside */
+.wk-md pre {
+  margin: 1.2em 0;
+  padding: 14px 16px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(var(--ink-rgb), 0.05);
+  line-height: 1.55;
+}
+.wk-md pre code {
+  display: block;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  font-size: 12.5px;
+  white-space: pre;
+}
+
 /* Row of phone screenshots inside a detail page: <div class="wk-shots"><img …><img …></div> */
 .wk-md .wk-shots {
   display: flex;

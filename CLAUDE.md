@@ -51,7 +51,7 @@ No tests. After editing, run `npm run format`, `npm run typecheck` and `npm run 
 
 ## Résumé ↔ camera stops ↔ screenshots
 
-Three lists must have the same length and order (oldest → newest):
+Three lists must have the same length and order (newest → oldest; the camera stops are just angles, so reordering content needs no Blender change):
 
 1. `src/ui/Resume.tsx` — `RESUME.entries`
 2. `src/data/focusPoints.ts` — `FOCUS_POINTS` (`focus-1` … `focus-N`)

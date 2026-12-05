@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion'
 import { FOCUS_POINTS } from '../data/focusPoints'
 
-// Résumé entries, oldest → newest. Each entry is one camera stop: entries[k] ↔ FOCUS_POINTS[k]
+// Résumé entries, newest → oldest. Each entry is one camera stop: entries[k] ↔ FOCUS_POINTS[k]
 // ↔ ENTRY_SCREENS[k] (data/screens.ts). Add or remove entries in all three together.
 interface ResumeEntry {
   period: string
@@ -14,43 +14,13 @@ const RESUME: { title: string; entries: ResumeEntry[] } = {
   title: 'Resume',
   entries: [
     {
-      period: 'Feb 2016 – Feb 2020',
-      place: 'University of Ibadan',
-      role: 'B.Sc. Computer Science · Second Class Upper',
+      period: 'Jan 2026 – Now',
+      place: 'Whallex',
+      role: 'Mobile Engineer · React Native (Expo)',
       points: [
-        'Thesis: Tournamenteer, an Android app that digitised the university’s soccer tournaments',
-        'Fixture generation, live results and league tables',
-        'Firebase sync with offline SQLite',
-      ],
-    },
-    {
-      period: 'Sep 2022 – Aug 2023',
-      place: 'Summa Logix',
-      role: 'Mobile App Developer · Flutter',
-      points: [
-        'Migrated a production app from Riverpod 0.14 to 2.3, refactoring 50+ providers',
-        'Moved navigation from Navigator 1.0 to GoRouter',
-        'Shipped Siyonna, an e-commerce app: catalogue, cart, orders and payments',
-      ],
-    },
-    {
-      period: 'Feb 2024 – Aug 2025',
-      place: 'EasyShare',
-      role: 'Mobile App Developer · React Native',
-      points: [
-        'Cut sign-up time by 80%',
-        'P2P crypto marketplace with live prices, escrow and disputes',
-        'Firebase push for trade alerts and confirmations',
-      ],
-    },
-    {
-      period: 'Jul 2024 – Oct 2024',
-      place: 'Msameson',
-      role: 'Mobile App Developer · Flutter',
-      points: [
-        'Built Alma, an alumni community app for iOS and Android, with clean architecture',
-        'Paystack subscriptions with tiered plans',
-        'Team of four: PM, backend, design and mobile',
+        'Sole mobile engineer on a white-label P2P crypto exchange',
+        'Escrow trades, real-time chat over WebSockets, and Sumsub identity verification',
+        'Disputes flow and wallet: deposits, withdrawals and transfers',
       ],
     },
     {
@@ -64,13 +34,43 @@ const RESUME: { title: string; entries: ResumeEntry[] } = {
       ],
     },
     {
-      period: 'Jan 2026 – Now',
-      place: 'Whallex',
-      role: 'Mobile Engineer · React Native (Expo)',
+      period: 'Jul 2024 – Oct 2024',
+      place: 'Msameson',
+      role: 'Mobile App Developer · Flutter',
       points: [
-        'Sole mobile engineer on a white-label P2P crypto exchange',
-        'Escrow trades, real-time chat over WebSockets, and Sumsub identity verification',
-        'Disputes flow and wallet: deposits, withdrawals and transfers',
+        'Built Alma, an alumni community app for iOS and Android, with clean architecture',
+        'Paystack subscriptions with tiered plans',
+        'Team of four: PM, backend, design and mobile',
+      ],
+    },
+    {
+      period: 'Feb 2024 – Aug 2025',
+      place: 'EasyShare',
+      role: 'Mobile App Developer · React Native',
+      points: [
+        'Cut sign-up time by 80%',
+        'P2P crypto marketplace with live prices, escrow and disputes',
+        'Firebase push for trade alerts and confirmations',
+      ],
+    },
+    {
+      period: 'Sep 2022 – Aug 2023',
+      place: 'Summa Logix',
+      role: 'Mobile App Developer · Flutter',
+      points: [
+        'Migrated a production app from Riverpod 0.14 to 2.3, refactoring 50+ providers',
+        'Moved navigation from Navigator 1.0 to GoRouter',
+        'Shipped Siyonna, an e-commerce app: catalogue, cart, orders and payments',
+      ],
+    },
+    {
+      period: 'Feb 2016 – Feb 2020',
+      place: 'University of Ibadan',
+      role: 'B.Sc. Computer Science · Second Class Upper',
+      points: [
+        'Thesis: Tournamenteer, an Android app that digitised the university’s soccer tournaments',
+        'Fixture generation, live results and league tables',
+        'Firebase sync with offline SQLite',
       ],
     },
   ],

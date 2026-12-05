@@ -17,3 +17,6 @@ deploy/
 
 # Full-size screenshot originals (optimised copies live in web/public/images/screens/)
 screens-src/
+
+# Write-ups waiting for the employer's written consent (contract clause 10.8): kept out of git and the build
+drafts/
